@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.10</title>
+<title>Piano Kids Academy 2.11</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -54,7 +54,7 @@ select {
   border: 1px solid #fff;
   padding: 10px;
   border-radius: 10px;
-  max-width: 460px;
+  max-width: 480px;
 }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible {
@@ -240,22 +240,23 @@ function seq(pairs) {
 }
 
 var lessons = [
-  { title: "Il Do centrale", tempo: 100, events: seq([[60,1],[60,1],[60,2]]) },
-  { title: "Do e Re", tempo: 100, events: seq([[60,1],[62,1],[60,1],[62,2]]) },
-  { title: "Do Re Mi", tempo: 105, events: seq([[60,1],[62,1],[64,1],[62,1],[60,2]]) },
-  { title: "Le prime cinque note", tempo: 105, events: seq([[60,1],[62,1],[64,1],[65,1],[67,2]]) },
-  { title: "La scala discendente", tempo: 105, events: seq([[67,1],[65,1],[64,1],[62,1],[60,2]]) },
-  { title: "Conosciamo il Sol", tempo: 105, events: seq([[67,1],[67,1],[64,1],[67,2]]) },
-  { title: "Conosciamo il La", tempo: 105, events: seq([[69,1],[67,1],[65,1],[69,2]]) },
-  { title: "Conosciamo il Si", tempo: 105, events: seq([[71,1],[69,1],[67,1],[71,2]]) },
-  { title: "Il Do acuto", tempo: 105, events: seq([[72,1],[71,1],[69,1],[72,2]]) },
-  { title: "Prima melodia", tempo: 110, events: seq([[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2]]) },
-  { title: "Leggi e suona", tempo: 110, events: seq([[64,1],[67,1],[65,1],[62,1],[60,1],[64,2]]) },
-  { title: "La grande sfida", tempo: 115, events: seq([[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,2]]) },
+  { title: "Il Do centrale", tempo: 100, bassRoot: 48, events: seq([[60,1],[60,1],[60,2]]) },
+  { title: "Do e Re", tempo: 100, bassRoot: 48, events: seq([[60,1],[62,1],[60,1],[62,2]]) },
+  { title: "Do Re Mi", tempo: 105, bassRoot: 48, events: seq([[60,1],[62,1],[64,1],[62,1],[60,2]]) },
+  { title: "Le prime cinque note", tempo: 105, bassRoot: 48, events: seq([[60,1],[62,1],[64,1],[65,1],[67,2]]) },
+  { title: "La scala discendente", tempo: 105, bassRoot: 48, events: seq([[67,1],[65,1],[64,1],[62,1],[60,2]]) },
+  { title: "Conosciamo il Sol", tempo: 105, bassRoot: 55, events: seq([[67,1],[67,1],[64,1],[67,2]]) },
+  { title: "Conosciamo il La", tempo: 105, bassRoot: 57, events: seq([[69,1],[67,1],[65,1],[69,2]]) },
+  { title: "Conosciamo il Si", tempo: 105, bassRoot: 48, events: seq([[71,1],[69,1],[67,1],[71,2]]) },
+  { title: "Il Do acuto", tempo: 105, bassRoot: 48, events: seq([[72,1],[71,1],[69,1],[72,2]]) },
+  { title: "Prima melodia", tempo: 110, bassRoot: 48, events: seq([[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2]]) },
+  { title: "Leggi e suona", tempo: 110, bassRoot: 48, events: seq([[64,1],[67,1],[65,1],[62,1],[60,1],[64,2]]) },
+  { title: "La grande sfida", tempo: 115, bassRoot: 48, events: seq([[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,2]]) },
 
   {
     title: "Fra' Martino",
     tempo: 112,
+    bassRoot: 48,
     events: seq([
       [60,1],[62,1],[64,1],[60,1],
       [60,1],[62,1],[64,1],[60,1],
@@ -267,6 +268,7 @@ var lessons = [
   {
     title: "Fra' Martino completo",
     tempo: 112,
+    bassRoot: 48,
     events: seq([
       [60,1],[62,1],[64,1],[60,1],
       [60,1],[62,1],[64,1],[60,1],
@@ -279,6 +281,7 @@ var lessons = [
   {
     title: "Twinkle Twinkle (Strofa)",
     tempo: 104,
+    bassRoot: 48,
     events: seq([
       [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],
       [65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],
@@ -288,6 +291,7 @@ var lessons = [
   {
     title: "Twinkle Twinkle completa",
     tempo: 106,
+    bassRoot: 48,
     events: seq([
       [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],
       [65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],
@@ -298,6 +302,7 @@ var lessons = [
   {
     title: "Ode alla Gioia (Tema A)",
     tempo: 116,
+    bassRoot: 48,
     events: seq([
       [64,1],[64,1],[65,1],[67,1],
       [67,1],[65,1],[64,1],[62,1],
@@ -308,6 +313,7 @@ var lessons = [
   {
     title: "Ode alla Gioia completa",
     tempo: 116,
+    bassRoot: 48,
     events: seq([
       [64,1],[64,1],[65,1],[67,1],
       [67,1],[65,1],[64,1],[62,1],
@@ -322,6 +328,7 @@ var lessons = [
   {
     title: "Jingle Bells (Ritornello)",
     tempo: 126,
+    bassRoot: 48,
     events: seq([
       [64,1],[64,1],[64,2],
       [64,1],[64,1],[64,2],
@@ -334,6 +341,7 @@ var lessons = [
   {
     title: "Alba sorgerà - Frozen",
     tempo: 112,
+    bassRoot: 48,
     events: seq([
       [67,1],[64,1],[67,1],[72,2],
       [71,0.5],[69,0.5],[67,2],
@@ -344,6 +352,7 @@ var lessons = [
   {
     title: "Il mio nuovo sogno - Rapunzel",
     tempo: 98,
+    bassRoot: 48,
     events: seq([
       [60,1],[64,1],[67,1.5],[69,0.5],
       [67,1],[65,1],[64,2],
@@ -354,6 +363,7 @@ var lessons = [
   {
     title: "Il cerchio della vita - Re Leone",
     tempo: 94,
+    bassRoot: 48,
     events: seq([
       [67,1.5],[72,0.5],[71,1],[69,1],
       [67,1.5],[65,0.5],[64,2],
@@ -362,106 +372,206 @@ var lessons = [
     ])
   },
 
-  // 20 brani italiani 2021-2026: RITORNELLI (senza parte iniziale)
+  // 20 RITORNELLI ITALIANI 2021-2026 (ritmo e gancio melodico potenziati, 22-26 note)
   {
     title: "Annalisa - Sinceramente (Ritornello)",
     tempo: 116,
-    events: seq([[67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,2],[64,1],[65,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1],[67,0.5],[69,0.5],[72,1],[71,1],[69,1],[67,1.5],[64,0.5],
+      [65,1],[67,1],[69,1],[67,1.5],[65,0.5],[64,1],[62,1],
+      [60,1],[64,1],[67,1],[69,1],[72,1],[71,1],[69,1],[67,2]
+    ])
   },
   {
     title: "Annalisa - Bellissima (Ritornello)",
     tempo: 118,
-    events: seq([[69,1],[67,1],[65,1],[64,1],[67,1.5],[65,0.5],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+    bassRoot: 57,
+    events: seq([
+      [69,1],[69,0.5],[67,0.5],[65,1],[64,1],[67,1],[69,1.5],[67,0.5],
+      [65,1],[64,1],[62,1],[64,1.5],[62,0.5],[60,1],[62,1],
+      [64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]
+    ])
   },
   {
     title: "Angelina Mango - La noia (Ritornello)",
     tempo: 122,
-    events: seq([[67,1],[69,1],[72,1],[71,0.5],[69,0.5],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[64,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,0.5],[67,0.5],[69,1],[72,1],[71,0.5],[69,0.5],[67,1],[65,1],
+      [64,1],[64,0.5],[62,0.5],[60,1],[64,1],[67,1],[69,1],
+      [72,1],[71,1],[69,1],[67,1],[65,1],[64,1],[62,2]
+    ])
   },
   {
     title: "Mahmood - Tuta gold (Ritornello)",
     tempo: 116,
-    events: seq([[64,1],[67,1],[69,1.5],[67,0.5],[65,1],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [64,1],[64,0.5],[67,0.5],[69,1],[69,0.5],[67,0.5],[65,1],[64,1],
+      [62,1],[62,0.5],[64,0.5],[67,1],[69,1],[67,1],[65,1],
+      [64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Ghali - Casa mia (Ritornello)",
     tempo: 112,
-    events: seq([[60,1],[64,1],[67,1],[69,1],[67,1.5],[65,0.5],[64,2],[62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [60,1],[64,1],[67,1],[69,1],[69,0.5],[67,0.5],[65,1],[64,1],
+      [62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,1],
+      [64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Geolier - I p' me, tu p' te (Ritornello)",
     tempo: 104,
-    events: seq([[67,1],[69,1],[72,1.5],[71,0.5],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1],[69,1],[72,1.5],[71,0.5],[69,1],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],
+      [64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Tananai & Fedez - Tango (Ritornello)",
     tempo: 108,
-    events: seq([[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,2]])
+    bassRoot: 48,
+    events: seq([
+      [64,1],[64,0.5],[67,0.5],[69,1],[67,1],[65,1],[64,1.5],[62,0.5],
+      [60,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],
+      [64,1],[62,1],[64,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Rosa Chemical - Made in Italy (Ritornello)",
     tempo: 124,
-    events: seq([[67,1],[67,1],[69,1],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[65,1],[64,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1],[67,0.5],[67,0.5],[69,1],[72,1],[71,1],[69,1],[67,1],
+      [65,1],[65,0.5],[64,0.5],[62,1],[64,1],[67,1],[69,1],
+      [72,1],[71,1],[69,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Lazza - Cenere (Ritornello)",
     tempo: 114,
-    events: seq([[64,1],[65,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[64,1],[65,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,2]])
+    bassRoot: 57,
+    events: seq([
+      [64,1],[65,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,1],[62,1],
+      [60,1],[62,1],[64,1.5],[65,0.5],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]
+    ])
   },
   {
     title: "Marco Mengoni - Due vite (Ritornello)",
     tempo: 98,
-    events: seq([[67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,1.5],[65,0.5],[64,1],
+      [62,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Elodie - Due (Ritornello)",
     tempo: 118,
-    events: seq([[69,1],[72,1],[71,1],[69,1],[67,1.5],[65,0.5],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+    bassRoot: 57,
+    events: seq([
+      [69,1],[69,0.5],[72,0.5],[71,1],[69,1],[67,1],[65,1.5],[64,0.5],
+      [62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[62,2]
+    ])
   },
   {
     title: "Pinguini Tattici - Giovani Wannabe (Ritornello)",
     tempo: 126,
-    events: seq([[67,1],[69,1],[72,1],[71,1],[69,1],[67,1],[65,1],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1],[67,0.5],[69,0.5],[72,1],[71,1],[69,1],[67,1],[65,1],
+      [64,1],[64,0.5],[67,0.5],[69,1],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[60,2]
+    ])
   },
   {
     title: "Sangiovanni - Farfalle (Ritornello)",
     tempo: 120,
-    events: seq([[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+    bassRoot: 48,
+    events: seq([
+      [64,1],[64,0.5],[67,0.5],[69,1],[67,1],[65,1],[64,1],[62,1],
+      [60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[62,2]
+    ])
   },
   {
     title: "Blanco & Mahmood - Brividi (Ritornello)",
     tempo: 96,
-    events: seq([[67,1.5],[69,0.5],[71,1],[69,1],[67,1],[65,2],[64,1],[62,1],[60,1],[62,1],[64,1.5],[65,0.5],[67,1],[65,1],[64,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1.5],[69,0.5],[71,1],[69,1],[67,1],[65,1.5],[64,0.5],[62,1],
+      [60,1],[62,1],[64,1.5],[65,0.5],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Måneskin - Zitti e buoni (Ritornello)",
     tempo: 128,
-    events: seq([[67,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1],[67,0.5],[67,0.5],[69,1],[67,1],[65,1],[64,1],[62,1],
+      [60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[67,1],[69,1],[67,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Colapesce Dimartino - Musica leggerissima (Ritornello)",
     tempo: 116,
-    events: seq([[67,1.5],[69,0.5],[67,1],[65,1],[64,1],[62,2],[60,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[64,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1.5],[69,0.5],[67,1],[65,1],[64,1],[62,1.5],[60,0.5],[62,1],
+      [64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,1],[62,1],
+      [60,1],[62,1],[64,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Olly - Balorda nostalgia (Ritornello)",
     tempo: 102,
-    events: seq([[67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,1.5],[65,0.5],[64,1],
+      [62,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]
+    ])
   },
   {
     title: "Giorgia - La cura per me (Ritornello)",
     tempo: 100,
-    events: seq([[69,1.5],[71,0.5],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,2]])
+    bassRoot: 57,
+    events: seq([
+      [69,1.5],[71,0.5],[72,1],[71,1],[69,1],[67,1.5],[65,0.5],[64,1],
+      [62,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,1],
+      [62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[60,2]
+    ])
   },
   {
     title: "Alfa - Il filo rosso (Ritornello)",
     tempo: 114,
-    events: seq([[64,1],[67,1],[69,1.5],[71,0.5],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+    bassRoot: 48,
+    events: seq([
+      [64,1],[67,1],[69,1.5],[71,0.5],[69,1],[67,1.5],[65,0.5],[64,1],
+      [62,1],[64,1],[67,1],[69,1],[71,1],[69,1],[67,1],
+      [65,1],[64,1],[62,1],[64,1],[67,1],[65,1],[64,2]
+    ])
   },
   {
     title: "Sarah Toscano - Amarcord (Ritornello)",
     tempo: 122,
-    events: seq([[67,1],[69,1],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+    bassRoot: 48,
+    events: seq([
+      [67,1],[67,0.5],[69,0.5],[72,1],[71,1],[69,1],[67,1.5],[65,0.5],
+      [64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],
+      [64,1],[67,1],[69,1],[72,1],[69,1],[67,1],[64,2]
+    ])
   }
 ];
 
@@ -546,69 +656,115 @@ function highlightKeyVisual(midi, durationMs) {
   setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 220);
 }
 
-function playNote(midi, durationSec, highlight) {
+/* ============================
+   SUONO PIANOFORTE CALDO E DINAMICO
+============================ */
+function playPianoVoice(ctx, midi, durationSec, velocityGain) {
+  var baseFreq = 440 * Math.pow(2, (midi - 69) / 12);
+  var now = ctx.currentTime;
+  var decayTime = Math.max(0.24, durationSec + 0.14);
+  var peakAmp = Math.min(0.45, Math.max(0.04, velocityGain || 0.34));
+
+  var filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+  filter.Q.setValueAtTime(1.15, now);
+  var peakCutoff = Math.min(4600, Math.max(1000, baseFreq * 8));
+  var restCutoff = Math.min(1300, Math.max(260, baseFreq * 2.1));
+  filter.frequency.setValueAtTime(Math.max(160, baseFreq * 1.4), now);
+  filter.frequency.exponentialRampToValueAtTime(peakCutoff, now + 0.009);
+  filter.frequency.exponentialRampToValueAtTime(restCutoff, now + decayTime);
+
+  var env = ctx.createGain();
+  env.gain.setValueAtTime(0.0001, now);
+  env.gain.linearRampToValueAtTime(peakAmp, now + 0.007);
+  env.gain.exponentialRampToValueAtTime(peakAmp * 0.38, now + Math.min(0.18, decayTime * 0.35));
+  env.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
+
+  env.connect(filter);
+  filter.connect(ctx.destination);
+
+  // Fondamentale triangolare + 2a armonica + 3a armonica + lieve battimento d'ottava
+  var osc1 = ctx.createOscillator();
+  var g1 = ctx.createGain();
+  osc1.type = "triangle";
+  osc1.frequency.setValueAtTime(baseFreq, now);
+  g1.gain.setValueAtTime(0.78, now);
+  osc1.connect(g1);
+  g1.connect(env);
+
+  var osc2 = ctx.createOscillator();
+  var g2 = ctx.createGain();
+  osc2.type = "sine";
+  osc2.frequency.setValueAtTime(baseFreq * 2, now);
+  g2.gain.setValueAtTime(0.32, now);
+  g2.gain.exponentialRampToValueAtTime(0.025, now + decayTime);
+  osc2.connect(g2);
+  g2.connect(env);
+
+  var osc3 = ctx.createOscillator();
+  var g3 = ctx.createGain();
+  osc3.type = "sine";
+  osc3.frequency.setValueAtTime(baseFreq * 3, now);
+  g3.gain.setValueAtTime(0.11, now);
+  g3.gain.exponentialRampToValueAtTime(0.003, now + decayTime * 0.65);
+  osc3.connect(g3);
+  g3.connect(env);
+
+  var stopAt = now + decayTime + 0.03;
+  osc1.start(now);
+  osc2.start(now);
+  osc3.start(now);
+  osc1.stop(stopAt);
+  osc2.stop(stopAt);
+  osc3.stop(stopAt);
+}
+
+/* ============================
+   BASE RITMICA / ARMONICA LEGGERA
+============================ */
+function playBackingPulse(ctx, rootMidi, stepIndex, durationSec) {
+  if (!ctx || rootMidi === undefined) return;
+  // Alterna tonica e quinta/terza per dare senso ritmico-armonico senza coprire la melodia
+  var interval = (stepIndex % 4 === 0) ? 0 : (stepIndex % 2 === 0 ? 7 : 4);
+  var bassMidi = rootMidi + interval;
+  var freq = 440 * Math.pow(2, (bassMidi - 69) / 12);
+  var now = ctx.currentTime;
+  var len = Math.max(0.16, Math.min(0.65, durationSec));
+
+  var lp = ctx.createBiquadFilter();
+  lp.type = "lowpass";
+  lp.frequency.setValueAtTime(520, now);
+  lp.frequency.exponentialRampToValueAtTime(160, now + len);
+
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.095, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + len);
+
+  var osc = ctx.createOscillator();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(freq, now);
+
+  osc.connect(lp);
+  lp.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc.start(now);
+  osc.stop(now + len + 0.02);
+}
+
+function playNote(midi, durationSec, highlight, withBacking, stepIdx, bassRoot) {
   try {
     var ctx = ensureAudioContext();
     if (!ctx) return;
     var safeDuration = Math.max(0.14, durationSec || 0.75);
     if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 850, 450));
 
-    var baseFreq = 440 * Math.pow(2, (midi - 69) / 12);
-    var now = ctx.currentTime;
-    var decayTime = Math.max(0.22, safeDuration + 0.12);
+    playPianoVoice(ctx, midi, safeDuration, 0.35);
 
-    var filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.Q.setValueAtTime(1.4, now);
-    var peakCutoff = Math.min(4200, Math.max(900, baseFreq * 7));
-    var restCutoff = Math.min(1400, Math.max(280, baseFreq * 2.2));
-    filter.frequency.setValueAtTime(Math.max(180, baseFreq * 1.5), now);
-    filter.frequency.exponentialRampToValueAtTime(peakCutoff, now + 0.01);
-    filter.frequency.exponentialRampToValueAtTime(restCutoff, now + decayTime);
-
-    var env = ctx.createGain();
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(0.32, now + 0.008);
-    env.gain.exponentialRampToValueAtTime(0.11, now + Math.min(0.16, decayTime * 0.35));
-    env.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
-
-    env.connect(filter);
-    filter.connect(ctx.destination);
-
-    var osc1 = ctx.createOscillator();
-    var gain1 = ctx.createGain();
-    osc1.type = "triangle";
-    osc1.frequency.setValueAtTime(baseFreq, now);
-    gain1.gain.setValueAtTime(0.75, now);
-    osc1.connect(gain1);
-    gain1.connect(env);
-
-    var osc2 = ctx.createOscillator();
-    var gain2 = ctx.createGain();
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(baseFreq * 2, now);
-    gain2.gain.setValueAtTime(0.28, now);
-    gain2.gain.exponentialRampToValueAtTime(0.03, now + decayTime);
-    osc2.connect(gain2);
-    gain2.connect(env);
-
-    var osc3 = ctx.createOscillator();
-    var gain3 = ctx.createGain();
-    osc3.type = "sine";
-    osc3.frequency.setValueAtTime(baseFreq * 3, now);
-    gain3.gain.setValueAtTime(0.09, now);
-    gain3.gain.exponentialRampToValueAtTime(0.004, now + decayTime * 0.65);
-    osc3.connect(gain3);
-    gain3.connect(env);
-
-    osc1.start(now);
-    osc2.start(now);
-    osc3.start(now);
-
-    var stopAt = now + decayTime + 0.03;
-    osc1.stop(stopAt);
-    osc2.stop(stopAt);
-    osc3.stop(stopAt);
+    if (withBacking) {
+      playBackingPulse(ctx, bassRoot, stepIdx || 0, safeDuration);
+    }
   } catch (e) {
     $("message").textContent = "Impossibile riprodurre il suono.";
   }
@@ -688,8 +844,9 @@ function drawStaff() {
 
   for (var i = startIdx; i < endIdx; i++) {
     var ev = sequence[i];
-    var scaleIndex = scale.indexOf(ev.midi);
-    if (scaleIndex < 0) continue;
+    var naturalMidi = naturalNotes.indexOf(ev.midi % 12) === -1 ? ev.midi - 1 : ev.midi;
+    var scaleIndex = scale.indexOf(naturalMidi);
+    if (scaleIndex < 0) scaleIndex = 0;
 
     var relPos = (i - baseIndex) - frac;
     var x = anchorX + relPos * spacing;
@@ -816,7 +973,7 @@ function updateUI() {
 
 function handleKey(midi, key) {
   stopMelodyPlayback(false);
-  playNote(midi, 0.75, false);
+  playNote(midi, 0.75, false, false);
 
   key.classList.add("pressed");
   setTimeout(function () { key.classList.remove("pressed"); }, 180);
@@ -891,7 +1048,7 @@ function playFullMelody() {
   var effTempo = getEffectiveTempo(lesson);
   var beatMs = 60000 / effTempo;
 
-  $("message").textContent = "🎵 Segui la nota verde (" + effTempo + " BPM" + (isSlowMode ? " · Lento" : "") + "): " + lesson.title;
+  $("message").textContent = "🎵 Base + melodia (" + effTempo + " BPM" + (isSlowMode ? " · Lento" : "") + "): " + lesson.title;
   updateUI();
 
   var elapsedMs = 0;
@@ -899,7 +1056,7 @@ function playFullMelody() {
 
   events.forEach(function (ev, idx) {
     var durationMs = ev.beats * beatMs;
-    var soundSec = Math.max(0.16, (durationMs * 0.85) / 1000);
+    var soundSec = Math.max(0.18, (durationMs * 0.88) / 1000);
     var startAt = elapsedMs;
     var endAt = elapsedMs + durationMs;
 
@@ -907,7 +1064,7 @@ function playFullMelody() {
 
     var t = setTimeout(function () {
       demoIndex = idx;
-      playNote(ev.midi, soundSec, true);
+      playNote(ev.midi, soundSec, true, true, idx, lesson.bassRoot);
       updateUI();
     }, startAt);
 
@@ -999,7 +1156,7 @@ $("listenBtn").addEventListener("click", function () {
   var lesson = lessons[currentLesson];
   var ev = lesson.events[Math.min(position, lesson.events.length - 1)];
   var beatMs = 60000 / getEffectiveTempo(lesson);
-  playNote(ev.midi, Math.max(0.28, (ev.beats * beatMs * 0.88) / 1000), true);
+  playNote(ev.midi, Math.max(0.28, (ev.beats * beatMs * 0.88) / 1000), true, false);
 });
 
 $("melodyBtn").addEventListener("click", playFullMelody);
