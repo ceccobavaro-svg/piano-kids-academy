@@ -73,7 +73,7 @@ select {
   border: 1px solid white;
   padding: 10px;
   border-radius: 10px;
-  max-width: 240px;
+  max-width: 280px;
 }
 
 button {
@@ -221,6 +221,11 @@ select:focus-visible {
   background: #6700bd;
 }
 
+.control.active {
+  background: #00997e;
+  border-color: #aaffee;
+}
+
 .message {
   text-align: center;
   font-size: clamp(16px, 2vw, 23px);
@@ -339,7 +344,11 @@ footer {
   </button>
 
   <button type="button" class="control" id="listenBtn">
-    🔊 Ascolta
+    🔊 Ascolta nota
+  </button>
+
+  <button type="button" class="control" id="melodyBtn">
+    🎵 Melodia
   </button>
 
   <button type="button" class="control" id="repeatBtn">
@@ -384,7 +393,19 @@ const lessons = [
   { title: "Il Do acuto", notes: [72, 71, 69, 72] },
   { title: "Prima melodia", notes: [60, 60, 67, 67, 69, 69, 67] },
   { title: "Leggi e suona", notes: [64, 67, 65, 62, 60, 64] },
-  { title: "La grande sfida", notes: [60, 62, 64, 65, 67, 69, 71, 72] }
+  { title: "La grande sfida", notes: [60, 62, 64, 65, 67, 69, 71, 72] },
+
+  // 10 nuove lezioni: canzoni semplici e temi Disney
+  { title: "Fra' Martino (prima frase)", notes: [60, 62, 64, 60, 60, 62, 64, 60] },
+  { title: "Fra' Martino (campane)", notes: [64, 65, 67, 64, 65, 67] },
+  { title: "Twinkle Twinkle (inizio)", notes: [60, 60, 67, 67, 69, 69, 67] },
+  { title: "Twinkle Twinkle (risposta)", notes: [65, 65, 64, 64, 62, 62, 60] },
+  { title: "Ode alla Gioia (tema)", notes: [64, 64, 65, 67, 67, 65, 64, 62] },
+  { title: "Ode alla Gioia (chiusura)", notes: [60, 60, 62, 64, 64, 62, 62] },
+  { title: "Jingle Bells (ritornello)", notes: [64, 64, 64, 64, 64, 64, 64, 67, 60, 62, 64] },
+  { title: "Alba sorgerà - Frozen (motivo)", notes: [67, 64, 67, 72, 71, 69, 67] },
+  { title: "Il mio nuovo sogno - Rapunzel", notes: [60, 64, 67, 69, 67, 65, 64] },
+  { title: "Il cerchio della vita (apertura)", notes: [67, 72, 71, 69, 67, 65, 64, 62, 60] }
 ];
 
 const noteNames = [
@@ -404,7 +425,8 @@ let isPlaying = true;
 let completed = false;
 let audioContext = null;
 let achievements = {};
-let listenTimeoutId = null;
+let scheduledTimers = [];
+let isPlayingMelody = false;
 
 /* ============================
    SALVATAGGIO PROGRESSI
@@ -416,7 +438,6 @@ try {
   );
 
   if (saved && typeof saved === "object" && !Array.isArray(saved)) {
-    // Normalizza le chiavi salvate
     Object.keys(saved).forEach(key => {
       if (saved[key] === true) {
         achievements[String(key)] = true;
@@ -470,10 +491,23 @@ function ensureAudioContext() {
   return audioContext;
 }
 
-function playNote(midi, duration = 0.8) {
+function highlightKeyVisual(midi, durationMs = 220) {
+  const key = document.querySelector(`.white[data-midi="${midi}"], .black[data-midi="${midi}"]`);
+  if (!key) return;
+  key.classList.add("pressed");
+  setTimeout(() => {
+    key.classList.remove("pressed");
+  }, durationMs);
+}
+
+function playNote(midi, duration = 0.8, highlight = false) {
   try {
     const ctx = ensureAudioContext();
     if (!ctx) return;
+
+    if (highlight) {
+      highlightKeyVisual(midi, Math.min(duration * 1000, 380));
+    }
 
     const frequency = 440 * Math.pow(2, (midi - 69) / 12);
     const now = ctx.currentTime;
@@ -538,7 +572,6 @@ function createKeyboard() {
   const whiteCount = whiteKeys.length;
 
   whiteKeys.forEach((midi, index) => {
-    // Do#, Re#, Fa#, Sol#, La# (esclusi Mi# e Si#)
     if (![0, 2, 5, 7, 9].includes(midi % 12)) return;
 
     const blackMidi = midi + 1;
@@ -587,7 +620,6 @@ function drawStaff() {
   const staff = $("staff");
   staff.replaceChildren();
 
-  // Linee del pentagramma dal basso verso l'alto: Mi4 (144), Sol4 (120), Si4 (96), Re5 (72), Fa5 (48)
   const lines = [48, 72, 96, 120, 144];
   lines.forEach(y => {
     svgElement("line", {
@@ -600,7 +632,6 @@ function drawStaff() {
     });
   });
 
-  // Chiave di violino
   svgElement("text", {
     x: 28,
     y: 151,
@@ -616,12 +647,10 @@ function drawStaff() {
     const scaleIndex = scale.indexOf(midi);
     if (scaleIndex < 0) return;
 
-    // Do4 (indice 0) -> y = 168, ogni grado della scala sale di 12px
     const y = 168 - scaleIndex * 12;
     const x = 190 + index * 115;
     const color = index === 0 ? "#00bfa9" : "#222";
 
-    // Linea supplementare per Do4 (y = 168) e La5 (y = 36)
     if (y === 168 || y <= 36) {
       const ledgerY = y === 168 ? 168 : 36;
       svgElement("line", {
@@ -678,6 +707,12 @@ function drawStaff() {
    AGGIORNAMENTO INTERFACCIA
 ============================ */
 
+function updateMelodyButtonUI() {
+  const btn = $("melodyBtn");
+  btn.textContent = isPlayingMelody ? "⏹ Ferma melodia" : "🎵 Melodia";
+  btn.classList.toggle("active", isPlayingMelody);
+}
+
 function updateUI() {
   const lesson = lessons[currentLesson];
 
@@ -720,7 +755,7 @@ function updateUI() {
   }
 
   $("startBtn").textContent = isPlaying ? "⏸ Pausa" : "▶ Riprendi";
-
+  updateMelodyButtonUI();
   drawStaff();
 }
 
@@ -729,6 +764,7 @@ function updateUI() {
 ============================ */
 
 function handleKey(midi, key) {
+  stopMelodyPlayback(false);
   playNote(midi);
 
   key.classList.add("pressed");
@@ -765,25 +801,72 @@ function handleKey(midi, key) {
 }
 
 /* ============================
-   GESTIONE LEZIONI
+   RIPRODUZIONE MELODIA COMPLETA
 ============================ */
 
-function clearListenTimer() {
-  if (listenTimeoutId !== null) {
-    clearTimeout(listenTimeoutId);
-    listenTimeoutId = null;
+function stopMelodyPlayback(updateMessage = true) {
+  scheduledTimers.forEach(id => clearTimeout(id));
+  scheduledTimers = [];
+
+  if (isPlayingMelody) {
+    isPlayingMelody = false;
+    updateMelodyButtonUI();
+    if (updateMessage) {
+      $("message").textContent = "🎵 Melodia fermata. Tocca a te!";
+    }
   }
 }
 
+function playFullMelody() {
+  if (isPlayingMelody) {
+    stopMelodyPlayback(true);
+    return;
+  }
+
+  const sequence = lessons[currentLesson].notes;
+  if (!sequence || sequence.length === 0) return;
+
+  stopMelodyPlayback(false);
+  isPlayingMelody = true;
+  updateMelodyButtonUI();
+
+  $("message").textContent =
+    "🎵 Ascolta la melodia: " + lessons[currentLesson].title;
+
+  const stepMs = 460;
+
+  sequence.forEach((midi, idx) => {
+    const t = setTimeout(() => {
+      playNote(midi, 0.42, true);
+    }, idx * stepMs);
+    scheduledTimers.push(t);
+  });
+
+  const endTimer = setTimeout(() => {
+    isPlayingMelody = false;
+    scheduledTimers = [];
+    updateMelodyButtonUI();
+    if (!completed) {
+      $("message").textContent = "🎹 Ora prova tu a suonarla!";
+    }
+  }, sequence.length * stepMs + 150);
+
+  scheduledTimers.push(endTimer);
+}
+
+/* ============================
+   GESTIONE LEZIONI
+============================ */
+
 function startLesson(index) {
-  clearListenTimer();
+  stopMelodyPlayback(false);
   currentLesson = index;
   position = 0;
   completed = false;
   isPlaying = true;
 
   $("message").textContent =
-    "🎹 Premi il tasto illuminato in turchese!";
+    "🎹 Premi il tasto illuminato in turchese o ascolta la melodia!";
 
   updateUI();
 }
@@ -805,6 +888,8 @@ function createLessonMenu() {
 ============================ */
 
 $("startBtn").addEventListener("click", () => {
+  stopMelodyPlayback(false);
+
   if (completed) {
     startLesson(currentLesson);
     return;
@@ -819,18 +904,14 @@ $("startBtn").addEventListener("click", () => {
 });
 
 $("listenBtn").addEventListener("click", () => {
-  clearListenTimer();
+  stopMelodyPlayback(false);
   const sequence = lessons[currentLesson].notes;
-  const remaining = sequence.slice(position);
+  const midi = sequence[Math.min(position, sequence.length - 1)];
+  playNote(midi, 0.65, true);
+});
 
-  if (remaining.length === 0) return;
-
-  // Riproduce in sequenza le note rimanenti della lezione
-  remaining.forEach((midi, idx) => {
-    listenTimeoutId = setTimeout(() => {
-      playNote(midi, 0.45);
-    }, idx * 520);
-  });
+$("melodyBtn").addEventListener("click", () => {
+  playFullMelody();
 });
 
 $("repeatBtn").addEventListener("click", () => {
