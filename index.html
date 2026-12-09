@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.9</title>
+<title>Piano Kids Academy 2.10</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -54,7 +54,7 @@ select {
   border: 1px solid #fff;
   padding: 10px;
   border-radius: 10px;
-  max-width: 440px;
+  max-width: 460px;
 }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible {
@@ -362,105 +362,106 @@ var lessons = [
     ])
   },
 
+  // 20 brani italiani 2021-2026: RITORNELLI (senza parte iniziale)
   {
-    title: "Annalisa - Sinceramente (2024)",
-    tempo: 114,
-    events: seq([[60,1],[64,1],[67,1],[69,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[72,1.5],[71,0.5],[69,1],[67,2]])
-  },
-  {
-    title: "Annalisa - Bellissima (2022)",
-    tempo: 118,
-    events: seq([[64,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
-  },
-  {
-    title: "Angelina Mango - La noia (2024)",
-    tempo: 120,
-    events: seq([[60,0.5],[62,0.5],[64,1],[67,1],[69,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
-  },
-  {
-    title: "Mahmood - Tuta gold (2024)",
+    title: "Annalisa - Sinceramente (Ritornello)",
     tempo: 116,
-    events: seq([[64,1],[64,0.5],[67,0.5],[69,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[71,1],[69,1],[67,2]])
+    events: seq([[67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,2],[64,1],[65,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,2]])
   },
   {
-    title: "Ghali - Casa mia (2024)",
-    tempo: 110,
-    events: seq([[60,1],[62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+    title: "Annalisa - Bellissima (Ritornello)",
+    tempo: 118,
+    events: seq([[69,1],[67,1],[65,1],[64,1],[67,1.5],[65,0.5],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
   },
   {
-    title: "Geolier - I p' me, tu p' te (2024)",
-    tempo: 102,
-    events: seq([[60,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[62,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,1],[62,1],[60,2]])
-  },
-  {
-    title: "Tananai & Fedez - Tango (2023)",
-    tempo: 106,
-    events: seq([[64,1],[62,1],[60,1],[62,1],[64,1.5],[67,0.5],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
-  },
-  {
-    title: "Rosa Chemical - Made in Italy (2023)",
+    title: "Angelina Mango - La noia (Ritornello)",
     tempo: 122,
-    events: seq([[60,1],[60,1],[64,1],[67,1],[69,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[72,1],[71,1],[69,1],[67,2]])
+    events: seq([[67,1],[69,1],[72,1],[71,0.5],[69,0.5],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[64,2]])
   },
   {
-    title: "Lazza - Cenere (2023)",
-    tempo: 112,
-    events: seq([[60,1],[62,1],[64,1],[65,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[64,1],[62,2]])
-  },
-  {
-    title: "Marco Mengoni - Due vite (2023)",
-    tempo: 96,
-    events: seq([[60,1],[64,1],[67,1.5],[69,0.5],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[65,1],[67,1],[65,1],[64,2]])
-  },
-  {
-    title: "Elodie - Due (2023)",
+    title: "Mahmood - Tuta gold (Ritornello)",
     tempo: 116,
-    events: seq([[64,1],[67,1],[69,1],[72,1],[71,1],[69,1],[67,1],[65,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+    events: seq([[64,1],[67,1],[69,1.5],[67,0.5],[65,1],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
   },
   {
-    title: "Pinguini Tattici - Giovani Wannabe (2022)",
-    tempo: 124,
-    events: seq([[60,1],[64,1],[67,1],[67,1],[69,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[72,1],[69,1],[67,2]])
-  },
-  {
-    title: "Sangiovanni - Farfalle (2022)",
-    tempo: 118,
-    events: seq([[60,0.5],[62,0.5],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
-  },
-  {
-    title: "Blanco & Mahmood - Brividi (2022)",
-    tempo: 94,
-    events: seq([[64,1],[65,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
-  },
-  {
-    title: "Måneskin - Zitti e buoni (2021)",
-    tempo: 128,
-    events: seq([[60,1],[60,1],[67,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[64,1],[60,2]])
-  },
-  {
-    title: "Colapesce Dimartino - Musica leggerissima (2021)",
-    tempo: 114,
-    events: seq([[60,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
-  },
-  {
-    title: "Olly - Balorda nostalgia (2025)",
-    tempo: 100,
-    events: seq([[60,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[65,1],[67,1],[69,1],[67,1],[65,1],[64,1],[60,2]])
-  },
-  {
-    title: "Giorgia - La cura per me (2025)",
-    tempo: 98,
-    events: seq([[64,1],[67,1],[69,1.5],[71,0.5],[69,1],[67,1],[65,2],[64,1],[65,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
-  },
-  {
-    title: "Alfa - Il filo rosso (2025)",
+    title: "Ghali - Casa mia (Ritornello)",
     tempo: 112,
-    events: seq([[60,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[71,1],[69,1],[67,2]])
+    events: seq([[60,1],[64,1],[67,1],[69,1],[67,1.5],[65,0.5],[64,2],[62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
   },
   {
-    title: "Sarah Toscano - Amarcord (2025-2026)",
+    title: "Geolier - I p' me, tu p' te (Ritornello)",
+    tempo: 104,
+    events: seq([[67,1],[69,1],[72,1.5],[71,0.5],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Tananai & Fedez - Tango (Ritornello)",
+    tempo: 108,
+    events: seq([[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,2]])
+  },
+  {
+    title: "Rosa Chemical - Made in Italy (Ritornello)",
+    tempo: 124,
+    events: seq([[67,1],[67,1],[69,1],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[65,1],[64,1],[60,2]])
+  },
+  {
+    title: "Lazza - Cenere (Ritornello)",
+    tempo: 114,
+    events: seq([[64,1],[65,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[64,1],[65,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Marco Mengoni - Due vite (Ritornello)",
+    tempo: 98,
+    events: seq([[67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Elodie - Due (Ritornello)",
+    tempo: 118,
+    events: seq([[69,1],[72,1],[71,1],[69,1],[67,1.5],[65,0.5],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+  },
+  {
+    title: "Pinguini Tattici - Giovani Wannabe (Ritornello)",
+    tempo: 126,
+    events: seq([[67,1],[69,1],[72,1],[71,1],[69,1],[67,1],[65,1],[64,2],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+  },
+  {
+    title: "Sangiovanni - Farfalle (Ritornello)",
     tempo: 120,
-    events: seq([[64,1],[64,0.5],[67,0.5],[69,1],[72,1],[71,1],[69,1],[67,1],[65,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+    events: seq([[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+  },
+  {
+    title: "Blanco & Mahmood - Brividi (Ritornello)",
+    tempo: 96,
+    events: seq([[67,1.5],[69,0.5],[71,1],[69,1],[67,1],[65,2],[64,1],[62,1],[60,1],[62,1],[64,1.5],[65,0.5],[67,1],[65,1],[64,2]])
+  },
+  {
+    title: "Måneskin - Zitti e buoni (Ritornello)",
+    tempo: 128,
+    events: seq([[67,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[60,2]])
+  },
+  {
+    title: "Colapesce Dimartino - Musica leggerissima (Ritornello)",
+    tempo: 116,
+    events: seq([[67,1.5],[69,0.5],[67,1],[65,1],[64,1],[62,2],[60,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[64,1],[60,2]])
+  },
+  {
+    title: "Olly - Balorda nostalgia (Ritornello)",
+    tempo: 102,
+    events: seq([[67,1.5],[69,0.5],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Giorgia - La cura per me (Ritornello)",
+    tempo: 100,
+    events: seq([[69,1.5],[71,0.5],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Alfa - Il filo rosso (Ritornello)",
+    tempo: 114,
+    events: seq([[64,1],[67,1],[69,1.5],[71,0.5],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+  },
+  {
+    title: "Sarah Toscano - Amarcord (Ritornello)",
+    tempo: 122,
+    events: seq([[67,1],[69,1],[72,1],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
   }
 ];
 
@@ -479,7 +480,7 @@ var isPlaying = true;
 var completed = false;
 var isSlowMode = false;
 var audioContext = null;
-var achievements = {}; // { [lessonIndex]: bestStars (1..3) }
+var achievements = {};
 var scheduledTimers = [];
 var scrollRafId = null;
 var isPlayingMelody = false;
@@ -545,9 +546,6 @@ function highlightKeyVisual(midi, durationMs) {
   setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 220);
 }
 
-/* ============================
-   TIMBRO PIANO CON FILTRO PASSA-BASSO
-============================ */
 function playNote(midi, durationSec, highlight) {
   try {
     var ctx = ensureAudioContext();
@@ -559,7 +557,6 @@ function playNote(midi, durationSec, highlight) {
     var now = ctx.currentTime;
     var decayTime = Math.max(0.22, safeDuration + 0.12);
 
-    // Filtro passa-basso dinamico: attacco brillante (martelletto), chiusura graduale
     var filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
     filter.Q.setValueAtTime(1.4, now);
@@ -569,7 +566,6 @@ function playNote(midi, durationSec, highlight) {
     filter.frequency.exponentialRampToValueAtTime(peakCutoff, now + 0.01);
     filter.frequency.exponentialRampToValueAtTime(restCutoff, now + decayTime);
 
-    // Invilluppo di ampiezza percussivo con decadimento naturale
     var env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, now);
     env.gain.linearRampToValueAtTime(0.32, now + 0.008);
@@ -579,7 +575,6 @@ function playNote(midi, durationSec, highlight) {
     env.connect(filter);
     filter.connect(ctx.destination);
 
-    // Fondamentale in onda triangolare + armoniche dolci per corpo pianistico
     var osc1 = ctx.createOscillator();
     var gain1 = ctx.createGain();
     osc1.type = "triangle";
@@ -1037,4 +1032,10 @@ try {
   createKeyboard();
   startLesson(0);
 } catch (error) {
-  console.
+  console.error("Errore inizializzazione:", error);
+  $("message").textContent = "Errore di avvio: " + error.message;
+}
+})();
+</script>
+</body>
+</html>
