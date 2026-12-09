@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.11</title>
+<title>Piano Kids Academy 2.12</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -28,6 +28,30 @@ header {
   padding: 8px 12px;
 }
 h1 { font-size: clamp(21px, 3vw, 34px); margin: 0; }
+.headerRight {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.micBadge {
+  background: #3d0078;
+  border: 1px solid #ffffff66;
+  border-radius: 20px;
+  padding: 9px 15px;
+  font-size: 15px;
+  font-weight: bold;
+  min-width: 185px;
+  text-align: center;
+}
+.micBadge.listening {
+  background: #00795f;
+  border-color: #aaffee;
+}
+.micBadge.detected {
+  background: #00a152;
+  border-color: #b9f6ca;
+}
 .stars {
   background: #51009b;
   border-radius: 20px;
@@ -192,7 +216,10 @@ footer {
 <div class="app">
   <header>
     <h1>🎹 Piano Kids Academy ⭐</h1>
-    <div class="stars">⭐ <span id="stars">0</span> stelle</div>
+    <div class="headerRight">
+      <div class="micBadge" id="micIndicator" aria-live="polite">🎤 Mic: spento</div>
+      <div class="stars">⭐ <span id="stars">0</span> stelle</div>
+    </div>
   </header>
 
   <div class="panel">
@@ -217,6 +244,7 @@ footer {
       <button type="button" class="control" id="startBtn">⏸ Pausa</button>
       <button type="button" class="control" id="listenBtn">🔊 Ascolta nota</button>
       <button type="button" class="control" id="melodyBtn">🎵 Melodia</button>
+      <button type="button" class="control" id="micBtn" aria-pressed="false">🎤 Microfono</button>
       <button type="button" class="control" id="slowBtn" aria-pressed="false">🐢 Lento</button>
       <button type="button" class="control" id="repeatBtn">↻ Ripeti</button>
       <button type="button" class="control" id="nextBtn">➡ Prossima lezione</button>
@@ -372,7 +400,7 @@ var lessons = [
     ])
   },
 
-  // 20 RITORNELLI ITALIANI 2021-2026 (ritmo e gancio melodico potenziati, 22-26 note)
+  // 20 RITORNELLI ITALIANI 2021-2026
   {
     title: "Annalisa - Sinceramente (Ritornello)",
     tempo: 116,
@@ -595,6 +623,19 @@ var scheduledTimers = [];
 var scrollRafId = null;
 var isPlayingMelody = false;
 
+// Stato microfono / pitch detection
+var isMicEnabled = false;
+var micStream = null;
+var micSource = null;
+var micAnalyser = null;
+var micRafId = null;
+var micBuffer = null;
+var lastCandidateMidi = null;
+var candidateStreak = 0;
+var lastAcceptedMidi = null;
+var lastAcceptedTime = 0;
+var detectedBadgeTimer = null;
+
 try {
   var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
   if (saved && typeof saved === "object" && !Array.isArray(saved)) {
@@ -656,9 +697,6 @@ function highlightKeyVisual(midi, durationMs) {
   setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 220);
 }
 
-/* ============================
-   SUONO PIANOFORTE CALDO E DINAMICO
-============================ */
 function playPianoVoice(ctx, midi, durationSec, velocityGain) {
   var baseFreq = 440 * Math.pow(2, (midi - 69) / 12);
   var now = ctx.currentTime;
@@ -683,7 +721,6 @@ function playPianoVoice(ctx, midi, durationSec, velocityGain) {
   env.connect(filter);
   filter.connect(ctx.destination);
 
-  // Fondamentale triangolare + 2a armonica + 3a armonica + lieve battimento d'ottava
   var osc1 = ctx.createOscillator();
   var g1 = ctx.createGain();
   osc1.type = "triangle";
@@ -719,12 +756,8 @@ function playPianoVoice(ctx, midi, durationSec, velocityGain) {
   osc3.stop(stopAt);
 }
 
-/* ============================
-   BASE RITMICA / ARMONICA LEGGERA
-============================ */
 function playBackingPulse(ctx, rootMidi, stepIndex, durationSec) {
   if (!ctx || rootMidi === undefined) return;
-  // Alterna tonica e quinta/terza per dare senso ritmico-armonico senza coprire la melodia
   var interval = (stepIndex % 4 === 0) ? 0 : (stepIndex % 2 === 0 ? 7 : 4);
   var bassMidi = rootMidi + interval;
   var freq = 440 * Math.pow(2, (bassMidi - 69) / 12);
@@ -925,6 +958,13 @@ function drawStaff() {
   }
 }
 
+function updateMicIndicator(text, mode) {
+  var badge = $("micIndicator");
+  badge.textContent = text;
+  badge.classList.remove("listening", "detected");
+  if (mode) badge.classList.add(mode);
+}
+
 function updateButtonsUI() {
   var melBtn = $("melodyBtn");
   melBtn.textContent = isPlayingMelody ? "⏹ Ferma melodia" : "🎵 Melodia";
@@ -934,6 +974,11 @@ function updateButtonsUI() {
   slowBtn.textContent = isSlowMode ? "🐢 Lento: ON" : "🐢 Lento";
   slowBtn.classList.toggle("active", isSlowMode);
   slowBtn.setAttribute("aria-pressed", isSlowMode ? "true" : "false");
+
+  var micBtn = $("micBtn");
+  micBtn.textContent = isMicEnabled ? "🎤 Mic: ON" : "🎤 Microfono";
+  micBtn.classList.toggle("active", isMicEnabled);
+  micBtn.setAttribute("aria-pressed", isMicEnabled ? "true" : "false");
 }
 
 function updateUI() {
@@ -961,7 +1006,7 @@ function updateUI() {
   } else if (isPlayingMelody) {
     $("instruction").textContent = "🎵 Nota in verde: " + noteName(expected) + (isSlowMode ? " (modalità lenta)" : "");
   } else if (active) {
-    $("instruction").textContent = "🎼 Suona il " + noteName(expected) + " sul pianoforte!";
+    $("instruction").textContent = "🎼 Suona il " + noteName(expected) + (isMicEnabled ? " sulla tastiera esterna o sullo schermo!" : " sul pianoforte!");
   } else {
     $("instruction").textContent = "⏸ Lezione in pausa. Premi Riprendi.";
   }
@@ -971,21 +1016,18 @@ function updateUI() {
   drawStaff();
 }
 
-function handleKey(midi, key) {
-  stopMelodyPlayback(false);
-  playNote(midi, 0.75, false, false);
-
-  key.classList.add("pressed");
-  setTimeout(function () { key.classList.remove("pressed"); }, 180);
-
+function submitPlayedNote(midi, sourceLabel) {
   if (!isPlaying || completed) return;
 
   var sequence = lessons[currentLesson].events;
   var expected = sequence[position].midi;
 
-  if (midi === expected) {
+  // Confronto anche per classe di nota (es. ottava diversa sulla tastiera esterna) se è nota naturale
+  var isMatch = (midi === expected) || ((midi % 12) === (expected % 12) && Math.abs(midi - expected) <= 24);
+
+  if (isMatch) {
     position++;
-    $("message").textContent = "✅ Perfetto! Hai suonato " + noteName(midi) + "!";
+    $("message").textContent = "✅ Perfetto! " + (sourceLabel ? sourceLabel + ": " : "") + noteName(expected) + "!";
     if (position >= sequence.length) {
       completed = true;
       isPlaying = false;
@@ -1007,10 +1049,198 @@ function handleKey(midi, key) {
     }
   } else {
     errors++;
-    $("message").textContent = "💜 Riprova! Cerca il " + noteName(expected) + " (errori: " + errors + ").";
+    $("message").textContent = "💜 Ascoltato " + noteName(midi) + ": cerca il " + noteName(expected) + " (errori: " + errors + ").";
   }
 
   updateUI();
+}
+
+function handleKey(midi, key) {
+  stopMelodyPlayback(false);
+  playNote(midi, 0.75, false, false);
+
+  key.classList.add("pressed");
+  setTimeout(function () { key.classList.remove("pressed"); }, 180);
+
+  submitPlayedNote(midi, null);
+}
+
+/* ============================
+   RILEVAMENTO FREQUENZA DA MICROFONO (AUTOCORRELAZIONE)
+============================ */
+function detectPitchMidi(buf, sampleRate) {
+  var size = buf.length;
+  var rms = 0;
+  for (var i = 0; i < size; i++) {
+    rms += buf[i] * buf[i];
+  }
+  rms = Math.sqrt(rms / size);
+  if (rms < 0.018) return null; // Soglia anti-rumore di fondo
+
+  // Rimuove eventuale offset DC
+  var mean = 0;
+  for (var j = 0; j < size; j++) mean += buf[j];
+  mean /= size;
+
+  var clean = new Float32Array(size);
+  for (var k = 0; k < size; k++) clean[k] = buf[k] - mean;
+
+  var minFreq = 110;  // ~La2
+  var maxFreq = 1100; // ~Do#6
+  var minLag = Math.max(2, Math.floor(sampleRate / maxFreq));
+  var maxLag = Math.min(size - 1, Math.floor(sampleRate / minFreq));
+
+  var bestLag = -1;
+  var bestCorr = -1;
+
+  for (var lag = minLag; lag <= maxLag; lag++) {
+    var corr = 0;
+    var normA = 0;
+    var normB = 0;
+    for (var n = 0; n < size - lag; n++) {
+      var a = clean[n];
+      var b = clean[n + lag];
+      corr += a * b;
+      normA += a * a;
+      normB += b * b;
+    }
+    var denom = Math.sqrt(normA * normB);
+    var score = denom > 0 ? (corr / denom) : 0;
+    if (score > bestCorr) {
+      bestCorr = score;
+      bestLag = lag;
+    }
+  }
+
+  if (bestLag <= 0 || bestCorr < 0.86) return null;
+
+  var freq = sampleRate / bestLag;
+  if (freq < minFreq || freq > maxFreq) return null;
+
+  var midiFloat = 69 + 12 * Math.log(freq / 440) / Math.LN2;
+  var roundedMidi = Math.round(midiFloat);
+  if (Math.abs(midiFloat - roundedMidi) > 0.35) return null;
+
+  return roundedMidi;
+}
+
+function micLoop() {
+  if (!isMicEnabled || !micAnalyser || !micBuffer || !audioContext) return;
+
+  micAnalyser.getFloatTimeDomainData(micBuffer);
+  var midi = detectPitchMidi(micBuffer, audioContext.sampleRate);
+
+  if (midi !== null) {
+    if (midi === lastCandidateMidi) {
+      candidateStreak++;
+    } else {
+      lastCandidateMidi = midi;
+      candidateStreak = 1;
+    }
+
+    var label = noteName(midi);
+    updateMicIndicator("🎤 Nota: " + label, "detected");
+    if (detectedBadgeTimer) clearTimeout(detectedBadgeTimer);
+    detectedBadgeTimer = setTimeout(function () {
+      if (isMicEnabled) updateMicIndicator("🎤 Mic: in ascolto...", "listening");
+    }, 550);
+
+    // Richiede 2 letture consecutive coerenti e un breve intervallo per evitare rimbalzi
+    var now = performance.now();
+    if (candidateStreak >= 2 && !isPlayingMelody && isPlaying && !completed) {
+      if (midi !== lastAcceptedMidi || (now - lastAcceptedTime) > 260) {
+        lastAcceptedMidi = midi;
+        lastAcceptedTime = now;
+        candidateStreak = 0;
+        highlightKeyVisual(midi, 200);
+        submitPlayedNote(midi, "Mic");
+      }
+    }
+  } else {
+    lastCandidateMidi = null;
+    candidateStreak = 0;
+  }
+
+  micRafId = requestAnimationFrame(micLoop);
+}
+
+async function toggleMicrophone() {
+  if (isMicEnabled) {
+    stopMicrophone();
+    $("message").textContent = "🎤 Microfono disattivato.";
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $("message").textContent = "Microfono non supportato su questo browser.";
+    return;
+  }
+
+  try {
+    var ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    var stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: true
+      }
+    });
+
+    micStream = stream;
+    micSource = ctx.createMediaStreamSource(stream);
+    micAnalyser = ctx.createAnalyser();
+    micAnalyser.fftSize = 2048;
+    micBuffer = new Float32Array(micAnalyser.fftSize);
+    micSource.connect(micAnalyser);
+
+    isMicEnabled = true;
+    lastCandidateMidi = null;
+    candidateStreak = 0;
+    lastAcceptedMidi = null;
+
+    updateMicIndicator("🎤 Mic: in ascolto...", "listening");
+    updateButtonsUI();
+    updateUI();
+    $("message").textContent = "🎤 Microfono attivo! Suona una nota sulla tastiera esterna.";
+
+    micRafId = requestAnimationFrame(micLoop);
+  } catch (err) {
+    isMicEnabled = false;
+    updateMicIndicator("🎤 Mic: non attivo", null);
+    updateButtonsUI();
+    $("message").textContent = "Permesso microfono negato o non disponibile (verifica HTTPS).";
+  }
+}
+
+function stopMicrophone() {
+  isMicEnabled = false;
+  lastCandidateMidi = null;
+  candidateStreak = 0;
+  lastAcceptedMidi = null;
+
+  if (micRafId !== null) {
+    cancelAnimationFrame(micRafId);
+    micRafId = null;
+  }
+  if (detectedBadgeTimer) {
+    clearTimeout(detectedBadgeTimer);
+    detectedBadgeTimer = null;
+  }
+  if (micSource) {
+    try { micSource.disconnect(); } catch (e) {}
+    micSource = null;
+  }
+  if (micStream) {
+    micStream.getTracks().forEach(function (track) { track.stop(); });
+    micStream = null;
+  }
+  micAnalyser = null;
+  micBuffer = null;
+
+  updateMicIndicator("🎤 Mic: spento", null);
+  updateButtonsUI();
 }
 
 function stopMelodyPlayback(updateMessage) {
@@ -1120,11 +1350,13 @@ function startLesson(index) {
   currentLesson = index;
   position = 0;
   errors = 0;
+  lastAcceptedMidi = null;
+  candidateStreak = 0;
   demoIndex = null;
   scrollOffset = 0;
   completed = false;
   isPlaying = true;
-  $("message").textContent = "🎹 Premi il tasto verde o ascolta la melodia!";
+  $("message").textContent = "🎹 Premi il tasto verde o suona sulla tastiera!";
   updateUI();
 }
 
@@ -1160,6 +1392,7 @@ $("listenBtn").addEventListener("click", function () {
 });
 
 $("melodyBtn").addEventListener("click", playFullMelody);
+$("micBtn").addEventListener("click", toggleMicrophone);
 
 $("slowBtn").addEventListener("click", function () {
   var wasPlaying = isPlayingMelody;
@@ -1183,6 +1416,8 @@ $("lessonSelect").addEventListener("change", function () {
   var index = Number(this.value);
   if (Number.isInteger(index) && index >= 0 && index < lessons.length) startLesson(index);
 });
+
+window.addEventListener("pagehide", stopMicrophone);
 
 try {
   createLessonMenu();
