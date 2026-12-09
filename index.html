@@ -8,7 +8,7 @@
 <title>Piano Kids Academy 2.0</title>
 
 <style>
-* {
+*, *::before, *::after {
   box-sizing: border-box;
 }
 
@@ -128,7 +128,7 @@ select:focus-visible {
   border-radius: 8px;
   overflow: hidden;
   user-select: none;
-  touch-action: manipulation;
+  touch-action: none;
 }
 
 .white {
@@ -188,6 +188,14 @@ select:focus-visible {
   padding: 0;
 }
 
+.black.target {
+  background: linear-gradient(
+    to bottom,
+    #00bfa5,
+    #64ffda
+  );
+}
+
 .black.pressed {
   background: #00c7a8;
 }
@@ -214,4 +222,648 @@ select:focus-visible {
 }
 
 .message {
-  text-align:
+  text-align: center;
+  font-size: clamp(16px, 2vw, 23px);
+  font-weight: bold;
+  margin-top: 16px;
+  min-height: 35px;
+}
+
+.progressBar {
+  width: 100%;
+  height: 12px;
+  background: #4a008e;
+  border-radius: 10px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+
+.progressFill {
+  width: 0%;
+  height: 100%;
+  background: #00e5c4;
+  transition: width 0.2s;
+}
+
+footer {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.85;
+  margin-top: 12px;
+}
+
+@media (max-width: 650px) {
+  .app {
+    padding: 5px;
+  }
+
+  .panel {
+    padding: 8px;
+  }
+
+  #staff {
+    height: 160px;
+  }
+
+  .keyboard {
+    height: 190px;
+  }
+
+  .control {
+    font-size: 13px;
+    padding: 9px;
+  }
+
+  .black {
+    width: 4.8%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+  <h1>🎹 Piano Kids Academy ⭐</h1>
+  <div class="stars">
+    ⭐ <span id="stars">0</span> stelle
+  </div>
+</header>
+
+<div class="panel">
+
+<div class="topbar">
+  <label>
+    📚 Lezione:
+    <select id="lessonSelect"></select>
+  </label>
+
+  <div class="progress">
+    🎯 <span id="counter">0/3</span>
+  </div>
+</div>
+
+<div class="staffbox">
+  <svg
+    id="staff"
+    viewBox="0 0 900 210"
+    role="img"
+    aria-label="Pentagramma musicale">
+  </svg>
+</div>
+
+<div class="lessonTitle" id="lessonTitle">
+  Lezione 1: Il Do centrale
+</div>
+
+<div class="instruction" id="instruction">
+  Trova il Do centrale!
+</div>
+
+<div
+  class="keyboard"
+  id="keyboard"
+  aria-label="Tastiera del pianoforte">
+</div>
+
+<div class="progressBar">
+  <div class="progressFill" id="progressFill"></div>
+</div>
+
+<div class="controls">
+
+  <button type="button" class="control" id="startBtn">
+    ⏸ Pausa
+  </button>
+
+  <button type="button" class="control" id="listenBtn">
+    🔊 Ascolta
+  </button>
+
+  <button type="button" class="control" id="repeatBtn">
+    ↻ Ripeti
+  </button>
+
+  <button type="button" class="control" id="nextBtn">
+    ➡ Prossima lezione
+  </button>
+
+</div>
+
+<div class="message" id="message" aria-live="polite">
+  🎹 Premi il tasto turchese!
+</div>
+
+</div>
+
+<footer>
+  💜 Impariamo a leggere la musica e a suonare il pianoforte!
+</footer>
+
+</div>
+
+<script>
+(function () {
+"use strict";
+
+/* ============================
+   CONFIGURAZIONE LEZIONI
+============================ */
+
+const lessons = [
+  { title: "Il Do centrale", notes: [60, 60, 60] },
+  { title: "Do e Re", notes: [60, 62, 60, 62] },
+  { title: "Do Re Mi", notes: [60, 62, 64, 62, 60] },
+  { title: "Le prime cinque note", notes: [60, 62, 64, 65, 67] },
+  { title: "La scala discendente", notes: [67, 65, 64, 62, 60] },
+  { title: "Conosciamo il Sol", notes: [67, 67, 64, 67] },
+  { title: "Conosciamo il La", notes: [69, 67, 65, 69] },
+  { title: "Conosciamo il Si", notes: [71, 69, 67, 71] },
+  { title: "Il Do acuto", notes: [72, 71, 69, 72] },
+  { title: "Prima melodia", notes: [60, 60, 67, 67, 69, 69, 67] },
+  { title: "Leggi e suona", notes: [64, 67, 65, 62, 60, 64] },
+  { title: "La grande sfida", notes: [60, 62, 64, 65, 67, 69, 71, 72] }
+];
+
+const noteNames = [
+  "Do", "Do♯", "Re", "Re♯",
+  "Mi", "Fa", "Fa♯", "Sol",
+  "Sol♯", "La", "La♯", "Si"
+];
+
+const naturalNotes = [0, 2, 4, 5, 7, 9, 11];
+const scale = [60, 62, 64, 65, 67, 69, 71, 72];
+
+const $ = id => document.getElementById(id);
+
+let currentLesson = 0;
+let position = 0;
+let isPlaying = true;
+let completed = false;
+let audioContext = null;
+let achievements = {};
+let listenTimeoutId = null;
+
+/* ============================
+   SALVATAGGIO PROGRESSI
+============================ */
+
+try {
+  const saved = JSON.parse(
+    localStorage.getItem("pianoKidsAcademyV2") || "{}"
+  );
+
+  if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+    // Normalizza le chiavi salvate
+    Object.keys(saved).forEach(key => {
+      if (saved[key] === true) {
+        achievements[String(key)] = true;
+      }
+    });
+  }
+} catch (error) {
+  achievements = {};
+}
+
+function saveProgress() {
+  try {
+    localStorage.setItem(
+      "pianoKidsAcademyV2",
+      JSON.stringify(achievements)
+    );
+  } catch (error) {
+    console.warn("Salvataggio non disponibile");
+  }
+}
+
+function totalStars() {
+  return Object.values(achievements)
+    .filter(value => value === true).length * 3;
+}
+
+/* ============================
+   NOMI NOTE
+============================ */
+
+function noteName(midi) {
+  return noteNames[((midi % 12) + 12) % 12];
+}
+
+/* ============================
+   AUDIO PIANOFORTE
+============================ */
+
+function ensureAudioContext() {
+  const AudioClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioClass) {
+    $("message").textContent = "Audio non disponibile su questo browser.";
+    return null;
+  }
+  if (!audioContext) {
+    audioContext = new AudioClass();
+  }
+  if (audioContext.state === "suspended") {
+    audioContext.resume();
+  }
+  return audioContext;
+}
+
+function playNote(midi, duration = 0.8) {
+  try {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    const frequency = 440 * Math.pow(2, (midi - 69) / 12);
+    const now = ctx.currentTime;
+
+    [1, 2, 3].forEach((harmonic, index) => {
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const peakGain = [0.22, 0.06, 0.02][index];
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency * harmonic, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      oscillator.connect(gain);
+      gain.connect(ctx.destination);
+
+      oscillator.start(now);
+      oscillator.stop(now + duration + 0.02);
+    });
+  } catch (error) {
+    console.error(error);
+    $("message").textContent = "Impossibile riprodurre il suono.";
+  }
+}
+
+/* ============================
+   CREAZIONE TASTIERA
+============================ */
+
+function createKeyboard() {
+  const keyboard = $("keyboard");
+  keyboard.innerHTML = "";
+
+  const whiteKeys = [];
+
+  for (let midi = 60; midi <= 83; midi++) {
+    if (!naturalNotes.includes(midi % 12)) continue;
+
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = "white";
+    key.dataset.midi = midi;
+    key.setAttribute("aria-label", noteName(midi));
+
+    const label = document.createElement("span");
+    label.className = "noteLabel";
+    label.textContent = noteName(midi);
+
+    key.appendChild(label);
+    key.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      handleKey(midi, key);
+    });
+
+    keyboard.appendChild(key);
+    whiteKeys.push(midi);
+  }
+
+  const whiteCount = whiteKeys.length;
+
+  whiteKeys.forEach((midi, index) => {
+    // Do#, Re#, Fa#, Sol#, La# (esclusi Mi# e Si#)
+    if (![0, 2, 5, 7, 9].includes(midi % 12)) return;
+
+    const blackMidi = midi + 1;
+    if (blackMidi > 83) return;
+
+    const key = document.createElement("button");
+    key.type = "button";
+    key.className = "black";
+    key.dataset.midi = blackMidi;
+    key.style.left = (((index + 1) / whiteCount) * 100) + "%";
+    key.setAttribute("aria-label", noteName(blackMidi));
+
+    key.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      e.stopPropagation();
+      handleKey(blackMidi, key);
+    });
+
+    keyboard.appendChild(key);
+  });
+}
+
+/* ============================
+   DISEGNO PENTAGRAMMA
+============================ */
+
+function svgElement(tag, attributes, text) {
+  const element = document.createElementNS(
+    "http://www.w3.org/2000/svg",
+    tag
+  );
+
+  Object.entries(attributes).forEach(([key, value]) => {
+    element.setAttribute(key, value);
+  });
+
+  if (text !== undefined) {
+    element.textContent = text;
+  }
+
+  $("staff").appendChild(element);
+  return element;
+}
+
+function drawStaff() {
+  const staff = $("staff");
+  staff.replaceChildren();
+
+  // Linee del pentagramma dal basso verso l'alto: Mi4 (144), Sol4 (120), Si4 (96), Re5 (72), Fa5 (48)
+  const lines = [48, 72, 96, 120, 144];
+  lines.forEach(y => {
+    svgElement("line", {
+      x1: 15,
+      y1: y,
+      x2: 885,
+      y2: y,
+      stroke: "#222",
+      "stroke-width": 2
+    });
+  });
+
+  // Chiave di violino
+  svgElement("text", {
+    x: 28,
+    y: 151,
+    "font-size": 118,
+    "font-family": "serif",
+    fill: "#222"
+  }, "𝄞");
+
+  const sequence = lessons[currentLesson].notes;
+  const visibleNotes = sequence.slice(position, position + 6);
+
+  visibleNotes.forEach((midi, index) => {
+    const scaleIndex = scale.indexOf(midi);
+    if (scaleIndex < 0) return;
+
+    // Do4 (indice 0) -> y = 168, ogni grado della scala sale di 12px
+    const y = 168 - scaleIndex * 12;
+    const x = 190 + index * 115;
+    const color = index === 0 ? "#00bfa9" : "#222";
+
+    // Linea supplementare per Do4 (y = 168) e La5 (y = 36)
+    if (y === 168 || y <= 36) {
+      const ledgerY = y === 168 ? 168 : 36;
+      svgElement("line", {
+        x1: x - 27,
+        y1: ledgerY,
+        x2: x + 27,
+        y2: ledgerY,
+        stroke: color,
+        "stroke-width": 3
+      });
+    }
+
+    svgElement("ellipse", {
+      cx: x,
+      cy: y,
+      rx: 17,
+      ry: 11,
+      transform: "rotate(-20 " + x + " " + y + ")",
+      fill: color
+    });
+
+    svgElement("line", {
+      x1: x + 15,
+      y1: y,
+      x2: x + 15,
+      y2: y - 65,
+      stroke: color,
+      "stroke-width": 4
+    });
+
+    svgElement("text", {
+      x: x,
+      y: 202,
+      "font-size": 19,
+      "text-anchor": "middle",
+      fill: "#444",
+      "font-family": "Arial"
+    }, noteName(midi));
+  });
+
+  if (completed) {
+    svgElement("text", {
+      x: 450,
+      y: 105,
+      "font-size": 34,
+      "text-anchor": "middle",
+      fill: "#00a88c",
+      "font-weight": "bold"
+    }, "⭐ Lezione completata! ⭐");
+  }
+}
+
+/* ============================
+   AGGIORNAMENTO INTERFACCIA
+============================ */
+
+function updateUI() {
+  const lesson = lessons[currentLesson];
+
+  $("lessonTitle").textContent =
+    "Lezione " + (currentLesson + 1) + ": " + lesson.title;
+
+  $("counter").textContent =
+    position + "/" + lesson.notes.length;
+
+  $("stars").textContent = totalStars();
+  $("lessonSelect").value = currentLesson;
+
+  const percentage = (position / lesson.notes.length) * 100;
+  $("progressFill").style.width = percentage + "%";
+
+  const active =
+    isPlaying &&
+    !completed &&
+    position < lesson.notes.length;
+
+  const expected =
+    lesson.notes[Math.min(position, lesson.notes.length - 1)];
+
+  document.querySelectorAll(".white, .black").forEach(key => {
+    key.classList.toggle(
+      "target",
+      active && Number(key.dataset.midi) === expected
+    );
+  });
+
+  if (completed) {
+    $("instruction").textContent =
+      "🏆 Bravissimo/a! Hai completato la lezione!";
+  } else if (active) {
+    $("instruction").textContent =
+      "🎼 Suona il " + noteName(expected) + " sul pianoforte!";
+  } else {
+    $("instruction").textContent =
+      "⏸ Lezione in pausa. Premi Riprendi.";
+  }
+
+  $("startBtn").textContent = isPlaying ? "⏸ Pausa" : "▶ Riprendi";
+
+  drawStaff();
+}
+
+/* ============================
+   GESTIONE TASTI
+============================ */
+
+function handleKey(midi, key) {
+  playNote(midi);
+
+  key.classList.add("pressed");
+  setTimeout(() => {
+    key.classList.remove("pressed");
+  }, 180);
+
+  if (!isPlaying || completed) return;
+
+  const sequence = lessons[currentLesson].notes;
+  const expected = sequence[position];
+
+  if (midi === expected) {
+    position++;
+
+    $("message").textContent =
+      "✅ Perfetto! Hai suonato " + noteName(midi) + "!";
+
+    if (position >= sequence.length) {
+      completed = true;
+      isPlaying = false;
+      achievements[String(currentLesson)] = true;
+      saveProgress();
+
+      $("message").textContent =
+        "🏆 Fantastico! Hai guadagnato 3 stelle!";
+    }
+  } else {
+    $("message").textContent =
+      "💜 Riprova! Cerca il " + noteName(expected) + ".";
+  }
+
+  updateUI();
+}
+
+/* ============================
+   GESTIONE LEZIONI
+============================ */
+
+function clearListenTimer() {
+  if (listenTimeoutId !== null) {
+    clearTimeout(listenTimeoutId);
+    listenTimeoutId = null;
+  }
+}
+
+function startLesson(index) {
+  clearListenTimer();
+  currentLesson = index;
+  position = 0;
+  completed = false;
+  isPlaying = true;
+
+  $("message").textContent =
+    "🎹 Premi il tasto illuminato in turchese!";
+
+  updateUI();
+}
+
+function createLessonMenu() {
+  const select = $("lessonSelect");
+  select.innerHTML = "";
+
+  lessons.forEach((lesson, index) => {
+    const option = document.createElement("option");
+    option.value = index;
+    option.textContent = (index + 1) + ". " + lesson.title;
+    select.appendChild(option);
+  });
+}
+
+/* ============================
+   PULSANTI
+============================ */
+
+$("startBtn").addEventListener("click", () => {
+  if (completed) {
+    startLesson(currentLesson);
+    return;
+  }
+
+  isPlaying = !isPlaying;
+  $("message").textContent = isPlaying
+    ? "🎹 Continuiamo a suonare!"
+    : "⏸ Lezione in pausa.";
+
+  updateUI();
+});
+
+$("listenBtn").addEventListener("click", () => {
+  clearListenTimer();
+  const sequence = lessons[currentLesson].notes;
+  const remaining = sequence.slice(position);
+
+  if (remaining.length === 0) return;
+
+  // Riproduce in sequenza le note rimanenti della lezione
+  remaining.forEach((midi, idx) => {
+    listenTimeoutId = setTimeout(() => {
+      playNote(midi, 0.45);
+    }, idx * 520);
+  });
+});
+
+$("repeatBtn").addEventListener("click", () => {
+  startLesson(currentLesson);
+});
+
+$("nextBtn").addEventListener("click", () => {
+  const next = (currentLesson + 1) % lessons.length;
+  startLesson(next);
+});
+
+$("lessonSelect").addEventListener("change", function () {
+  const index = Number(this.value);
+  if (Number.isInteger(index) && index >= 0 && index < lessons.length) {
+    startLesson(index);
+  }
+});
+
+/* ============================
+   AVVIO AUTOMATICO
+============================ */
+
+try {
+  createLessonMenu();
+  createKeyboard();
+  startLesson(0);
+} catch (error) {
+  console.error("Errore inizializzazione:", error);
+  $("message").textContent = "Errore di avvio: " + error.message;
+}
+
+})();
+</script>
+
+</body>
+</html>
