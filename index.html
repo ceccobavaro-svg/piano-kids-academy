@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.7</title>
+<title>Piano Kids Academy 2.8</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -54,7 +54,7 @@ select {
   border: 1px solid #fff;
   padding: 10px;
   border-radius: 10px;
-  max-width: 360px;
+  max-width: 420px;
 }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible {
@@ -232,7 +232,7 @@ footer {
 (function () {
 "use strict";
 
-var SLOW_FACTOR = 1.45; // Rallenta del 45% (più lento, durata proporzionalmente maggiore)
+var SLOW_FACTOR = 1.45;
 
 function seq(pairs) {
   return pairs.map(function (p) { return { midi: p[0], beats: p[1] || 1 }; });
@@ -252,7 +252,7 @@ var lessons = [
   { title: "Leggi e suona", tempo: 110, events: seq([[64,1],[67,1],[65,1],[62,1],[60,1],[64,2]]) },
   { title: "La grande sfida", tempo: 115, events: seq([[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,2]]) },
 
-  // Canzoni con conteggio reale (15-30 note) e tempi musicali esatti:
+  // Classici e temi Disney (15-30 note)
   {
     title: "Fra' Martino",
     tempo: 112,
@@ -360,6 +360,108 @@ var lessons = [
       [62,1],[64,1],[65,1],[67,1.5],
       [69,0.5],[67,1],[65,1],[64,1],[62,1],[60,2]
     ])
+  },
+
+  // 20 nuovi brani ispirati alla musica italiana 2021-2026 per bambini/ragazzi (>= 15 note)
+  {
+    title: "Annalisa - Sinceramente (2024)",
+    tempo: 114,
+    events: seq([[60,1],[64,1],[67,1],[69,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[72,1.5],[71,0.5],[69,1],[67,2]])
+  },
+  {
+    title: "Annalisa - Bellissima (2022)",
+    tempo: 118,
+    events: seq([[64,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Angelina Mango - La noia (2024)",
+    tempo: 120,
+    events: seq([[60,0.5],[62,0.5],[64,1],[67,1],[69,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+  },
+  {
+    title: "Mahmood - Tuta gold (2024)",
+    tempo: 116,
+    events: seq([[64,1],[64,0.5],[67,0.5],[69,1],[67,1],[65,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[71,1],[69,1],[67,2]])
+  },
+  {
+    title: "Ghali - Casa mia (2024)",
+    tempo: 110,
+    events: seq([[60,1],[62,1],[64,1],[67,1],[65,1],[64,1],[62,1],[60,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Geolier - I p' me, tu p' te (2024)",
+    tempo: 102,
+    events: seq([[60,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[62,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Tananai & Fedez - Tango (2023)",
+    tempo: 106,
+    events: seq([[64,1],[62,1],[60,1],[62,1],[64,1.5],[67,0.5],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+  },
+  {
+    title: "Rosa Chemical - Made in Italy (2023)",
+    tempo: 122,
+    events: seq([[60,1],[60,1],[64,1],[67,1],[69,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[72,1],[71,1],[69,1],[67,2]])
+  },
+  {
+    title: "Lazza - Cenere (2023)",
+    tempo: 112,
+    events: seq([[60,1],[62,1],[64,1],[65,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[64,1],[62,2]])
+  },
+  {
+    title: "Marco Mengoni - Due vite (2023)",
+    tempo: 96,
+    events: seq([[60,1],[64,1],[67,1.5],[69,0.5],[71,1],[69,1],[67,2],[65,1],[64,1],[62,1],[64,1],[65,1],[67,1],[65,1],[64,2]])
+  },
+  {
+    title: "Elodie - Due (2023)",
+    tempo: 116,
+    events: seq([[64,1],[67,1],[69,1],[72,1],[71,1],[69,1],[67,1],[65,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+  },
+  {
+    title: "Pinguini Tattici - Giovani Wannabe (2022)",
+    tempo: 124,
+    events: seq([[60,1],[64,1],[67,1],[67,1],[69,1],[67,1],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[72,1],[69,1],[67,2]])
+  },
+  {
+    title: "Sangiovanni - Farfalle (2022)",
+    tempo: 118,
+    events: seq([[60,0.5],[62,0.5],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
+  },
+  {
+    title: "Blanco & Mahmood - Brividi (2022)",
+    tempo: 94,
+    events: seq([[64,1],[65,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[64,1],[65,1],[67,1],[65,1],[64,1],[62,1],[60,2]])
+  },
+  {
+    title: "Måneskin - Zitti e buoni (2021)",
+    tempo: 128,
+    events: seq([[60,1],[60,1],[67,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[67,1],[64,1],[60,2]])
+  },
+  {
+    title: "Colapesce Dimartino - Musica leggerissima (2021)",
+    tempo: 114,
+    events: seq([[60,1],[62,1],[64,1],[67,1.5],[65,0.5],[64,1],[62,1],[60,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+  },
+  {
+    title: "Olly - Balorda nostalgia (2025)",
+    tempo: 100,
+    events: seq([[60,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[65,1],[67,1],[69,1],[67,1],[65,1],[64,1],[60,2]])
+  },
+  {
+    title: "Giorgia - La cura per me (2025)",
+    tempo: 98,
+    events: seq([[64,1],[67,1],[69,1.5],[71,0.5],[69,1],[67,1],[65,2],[64,1],[65,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,2]])
+  },
+  {
+    title: "Alfa - Il filo rosso (2025)",
+    tempo: 112,
+    events: seq([[60,1],[62,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,1],[62,1],[64,1],[67,1],[69,1],[71,1],[69,1],[67,2]])
+  },
+  {
+    title: "Sarah Toscano - Amarcord (2025-2026)",
+    tempo: 120,
+    events: seq([[64,1],[64,0.5],[67,0.5],[69,1],[72,1],[71,1],[69,1],[67,1],[65,1],[64,1],[67,1],[69,1],[67,1],[65,1],[64,2]])
   }
 ];
 
@@ -372,7 +474,7 @@ function $(id) { return document.getElementById(id); }
 var currentLesson = 0;
 var position = 0;
 var demoIndex = null;
-var scrollOffset = 0; // Scorrimento continuo in "passi nota" durante la melodia
+var scrollOffset = 0;
 var isPlaying = true;
 var completed = false;
 var isSlowMode = false;
@@ -525,7 +627,6 @@ function drawStaff() {
   var spacing = 115;
   var anchorX = 195;
 
-  // Durante la melodia il pentagramma scorre fluidamente in base a scrollOffset
   var baseIndex = isPlayingMelody ? Math.floor(scrollOffset) : position;
   var frac = isPlayingMelody ? (scrollOffset - baseIndex) : 0;
 
@@ -540,7 +641,6 @@ function drawStaff() {
     var relPos = (i - baseIndex) - frac;
     var x = anchorX + relPos * spacing;
 
-    // Nasconde le note che scorrono sotto la chiave di violino
     if (x < 92 || x > 895) continue;
 
     var y = 168 - scaleIndex * 12;
@@ -553,14 +653,12 @@ function drawStaff() {
     var isEighth = ev.beats <= 0.5;
 
     if (isHighlightedGreen) {
-      // Alone verde morbido attorno alla nota suonata / attiva
       svgElement("ellipse", {
         cx: x, cy: y, rx: 24, ry: 17,
         transform: "rotate(-20 " + x + " " + y + ")",
-        fill: "rgba(0, 200, 83, 0.22)"
+        fill: "rgba(0, 200, 83, 0.24)"
       });
 
-      // Freccia verde sopra la nota suonata / da suonare
       svgElement("polygon", {
         points: (x - 9) + "," + (y - 84) + " " + (x + 9) + "," + (y - 84) + " " + x + "," + (y - 70),
         fill: "#00c853"
@@ -603,7 +701,6 @@ function drawStaff() {
     }, noteName(ev.midi));
   }
 
-  // Copertura sinistra pulita dietro la chiave di violino durante lo scorrimento
   svgElement("rect", { x: 0, y: 0, width: 96, height: 210, fill: "#ffffff" });
   [48, 72, 96, 120, 144].forEach(function (ly) {
     svgElement("line", { x1: 15, y1: ly, x2: 96, y2: ly, stroke: "#222", "stroke-width": 2 });
@@ -756,19 +853,25 @@ function playFullMelody() {
     var elapsed = now - startPerf;
     var progress = Math.min(1, elapsed / Math.max(1, totalDurationMs));
 
-    // Calcola la posizione frazionaria tra le note in base al tempo trascorso
     var currentOffset = events.length - 1;
+    var activeNoteIdx = events.length - 1;
     for (var w = 0; w < noteWindows.length; w++) {
       var win = noteWindows[w];
       if (elapsed >= win.startAt && elapsed <= win.endAt) {
         var span = Math.max(1, win.endAt - win.startAt);
         currentOffset = win.idx + ((elapsed - win.startAt) / span);
+        activeNoteIdx = win.idx;
         break;
       }
     }
 
     scrollOffset = currentOffset;
-    drawStaff();
+    if (demoIndex !== activeNoteIdx) {
+      demoIndex = activeNoteIdx;
+      updateUI();
+    } else {
+      drawStaff();
+    }
 
     if (progress < 1) {
       scrollRafId = requestAnimationFrame(tickScroll);
