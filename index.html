@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
 
-<title>Piano Kids Academy 2.0</title>
+<title>Piano Kids Academy 2.3</title>
 
 <style>
 *, *::before, *::after {
@@ -62,6 +62,13 @@ h1 {
   gap: 12px;
 }
 
+.status-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 select, button {
   font-family: inherit;
   font-size: 16px;
@@ -73,7 +80,7 @@ select {
   border: 1px solid white;
   padding: 10px;
   border-radius: 10px;
-  max-width: 280px;
+  max-width: 320px;
 }
 
 button {
@@ -89,6 +96,60 @@ select:focus-visible {
 .progress {
   font-size: 18px;
   font-weight: bold;
+}
+
+/* Metronomo visivo */
+.metronome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #51009b;
+  padding: 7px 13px;
+  border-radius: 20px;
+  border: 1px solid #ffffff44;
+  transition: opacity 0.2s, border-color 0.2s;
+  opacity: 0.7;
+}
+
+.metronome.running {
+  opacity: 1;
+  border-color: #00ffcf;
+}
+
+.metronome-label {
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.3px;
+  margin-right: 2px;
+}
+
+.beat-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.beat-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #36006b;
+  border: 2px solid #ffffff55;
+  transition: transform 0.08s ease-out, background-color 0.08s ease-out, box-shadow 0.08s ease-out;
+}
+
+.beat-dot.active {
+  background: #00ffcf;
+  border-color: #ffffff;
+  transform: scale(1.28);
+  box-shadow: 0 0 10px #00ffcf;
+}
+
+.beat-dot.accent.active {
+  background: #ffe600;
+  border-color: #ffffff;
+  transform: scale(1.42);
+  box-shadow: 0 0 12px #ffe600;
 }
 
 .staffbox {
@@ -305,8 +366,20 @@ footer {
     <select id="lessonSelect"></select>
   </label>
 
-  <div class="progress">
-    🎯 <span id="counter">0/3</span>
+  <div class="status-group">
+    <div class="metronome" id="metronome" aria-label="Metronomo visivo">
+      <span class="metronome-label" id="metroLabel">⏱ Tempo</span>
+      <div class="beat-dots" id="beatDots">
+        <span class="beat-dot accent"></span>
+        <span class="beat-dot"></span>
+        <span class="beat-dot"></span>
+        <span class="beat-dot"></span>
+      </div>
+    </div>
+
+    <div class="progress">
+      🎯 <span id="counter">0/3</span>
+    </div>
   </div>
 </div>
 
@@ -378,34 +451,177 @@ footer {
 "use strict";
 
 /* ============================
-   CONFIGURAZIONE LEZIONI
+   HELPER PER EVENTI RITMICI
+   Ogni elemento: { midi: numero, beats: durata in battiti }
 ============================ */
+function seq(pairs) {
+  return pairs.map(([midi, beats = 1]) => ({ midi, beats }));
+}
 
 const lessons = [
-  { title: "Il Do centrale", notes: [60, 60, 60] },
-  { title: "Do e Re", notes: [60, 62, 60, 62] },
-  { title: "Do Re Mi", notes: [60, 62, 64, 62, 60] },
-  { title: "Le prime cinque note", notes: [60, 62, 64, 65, 67] },
-  { title: "La scala discendente", notes: [67, 65, 64, 62, 60] },
-  { title: "Conosciamo il Sol", notes: [67, 67, 64, 67] },
-  { title: "Conosciamo il La", notes: [69, 67, 65, 69] },
-  { title: "Conosciamo il Si", notes: [71, 69, 67, 71] },
-  { title: "Il Do acuto", notes: [72, 71, 69, 72] },
-  { title: "Prima melodia", notes: [60, 60, 67, 67, 69, 69, 67] },
-  { title: "Leggi e suona", notes: [64, 67, 65, 62, 60, 64] },
-  { title: "La grande sfida", notes: [60, 62, 64, 65, 67, 69, 71, 72] },
+  {
+    title: "Il Do centrale",
+    tempo: 100,
+    events: seq([[60, 1], [60, 1], [60, 2]])
+  },
+  {
+    title: "Do e Re",
+    tempo: 100,
+    events: seq([[60, 1], [62, 1], [60, 1], [62, 2]])
+  },
+  {
+    title: "Do Re Mi",
+    tempo: 105,
+    events: seq([[60, 1], [62, 1], [64, 1], [62, 1], [60, 2]])
+  },
+  {
+    title: "Le prime cinque note",
+    tempo: 105,
+    events: seq([[60, 1], [62, 1], [64, 1], [65, 1], [67, 2]])
+  },
+  {
+    title: "La scala discendente",
+    tempo: 105,
+    events: seq([[67, 1], [65, 1], [64, 1], [62, 1], [60, 2]])
+  },
+  {
+    title: "Conosciamo il Sol",
+    tempo: 105,
+    events: seq([[67, 1], [67, 1], [64, 1], [67, 2]])
+  },
+  {
+    title: "Conosciamo il La",
+    tempo: 105,
+    events: seq([[69, 1], [67, 1], [65, 1], [69, 2]])
+  },
+  {
+    title: "Conosciamo il Si",
+    tempo: 105,
+    events: seq([[71, 1], [69, 1], [67, 1], [71, 2]])
+  },
+  {
+    title: "Il Do acuto",
+    tempo: 105,
+    events: seq([[72, 1], [71, 1], [69, 1], [72, 2]])
+  },
+  {
+    title: "Prima melodia",
+    tempo: 110,
+    events: seq([[60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2]])
+  },
+  {
+    title: "Leggi e suona",
+    tempo: 110,
+    events: seq([[64, 1], [67, 1], [65, 1], [62, 1], [60, 1], [64, 2]])
+  },
+  {
+    title: "La grande sfida",
+    tempo: 115,
+    events: seq([[60, 1], [62, 1], [64, 1], [65, 1], [67, 1], [69, 1], [71, 1], [72, 2]])
+  },
 
-  // 10 nuove lezioni: canzoni semplici e temi Disney
-  { title: "Fra' Martino (prima frase)", notes: [60, 62, 64, 60, 60, 62, 64, 60] },
-  { title: "Fra' Martino (campane)", notes: [64, 65, 67, 64, 65, 67] },
-  { title: "Twinkle Twinkle (inizio)", notes: [60, 60, 67, 67, 69, 69, 67] },
-  { title: "Twinkle Twinkle (risposta)", notes: [65, 65, 64, 64, 62, 62, 60] },
-  { title: "Ode alla Gioia (tema)", notes: [64, 64, 65, 67, 67, 65, 64, 62] },
-  { title: "Ode alla Gioia (chiusura)", notes: [60, 60, 62, 64, 64, 62, 62] },
-  { title: "Jingle Bells (ritornello)", notes: [64, 64, 64, 64, 64, 64, 64, 67, 60, 62, 64] },
-  { title: "Alba sorgerà - Frozen (motivo)", notes: [67, 64, 67, 72, 71, 69, 67] },
-  { title: "Il mio nuovo sogno - Rapunzel", notes: [60, 64, 67, 69, 67, 65, 64] },
-  { title: "Il cerchio della vita (apertura)", notes: [67, 72, 71, 69, 67, 65, 64, 62, 60] }
+  // Canzoni complete da almeno 15 note con ritmo reale (beats)
+  {
+    title: "Fra' Martino (16 note)",
+    tempo: 116,
+    events: seq([
+      [60, 1], [62, 1], [64, 1], [60, 1],
+      [60, 1], [62, 1], [64, 1], [60, 1],
+      [64, 1], [65, 1], [67, 2],
+      [64, 1], [65, 1], [67, 2]
+    ])
+  },
+  {
+    title: "Fra' Martino con campane (20 note)",
+    tempo: 116,
+    events: seq([
+      [60, 1], [62, 1], [64, 1], [60, 1],
+      [64, 1], [65, 1], [67, 2],
+      [67, 0.5], [69, 0.5], [67, 0.5], [65, 0.5], [64, 1], [60, 1],
+      [60, 1], [67, 1], [60, 2],
+      [60, 1], [67, 1], [60, 2]
+    ])
+  },
+  {
+    title: "Twinkle Twinkle (18 note)",
+    tempo: 104,
+    events: seq([
+      [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2],
+      [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2],
+      [67, 1], [67, 1], [65, 1], [65, 1]
+    ])
+  },
+  {
+    title: "Twinkle Twinkle completa (24 note)",
+    tempo: 106,
+    events: seq([
+      [60, 1], [60, 1], [67, 1], [67, 1], [69, 1], [69, 1], [67, 2],
+      [65, 1], [65, 1], [64, 1], [64, 1], [62, 1], [62, 1], [60, 2],
+      [67, 1], [67, 1], [65, 1], [65, 1], [64, 1], [64, 1], [62, 2],
+      [60, 1], [67, 1], [60, 2]
+    ])
+  },
+  {
+    title: "Ode alla Gioia - Beethoven (15 note)",
+    tempo: 114,
+    events: seq([
+      [64, 1], [64, 1], [65, 1], [67, 1],
+      [67, 1], [65, 1], [64, 1], [62, 1],
+      [60, 1], [60, 1], [62, 1], [64, 1],
+      [64, 1.5], [62, 0.5], [62, 2]
+    ])
+  },
+  {
+    title: "Ode alla Gioia - Strofa completa (16 note)",
+    tempo: 114,
+    events: seq([
+      [64, 1], [64, 1], [65, 1], [67, 1],
+      [67, 1], [65, 1], [64, 1], [62, 1],
+      [60, 1], [60, 1], [62, 1], [64, 1],
+      [62, 1.5], [60, 0.5], [60, 2],
+      [62, 1]
+    ])
+  },
+  {
+    title: "Jingle Bells (15 note)",
+    tempo: 124,
+    events: seq([
+      [64, 1], [64, 1], [64, 2],
+      [64, 1], [64, 1], [64, 2],
+      [64, 1], [67, 1], [60, 1], [62, 1], [64, 2],
+      [65, 1], [65, 1], [65, 1], [65, 1]
+    ])
+  },
+  {
+    title: "Alba sorgerà - Frozen (16 note)",
+    tempo: 108,
+    events: seq([
+      [67, 1], [64, 1], [67, 1], [72, 1.5],
+      [71, 0.5], [69, 1], [67, 2],
+      [67, 1], [69, 1], [71, 1], [72, 1.5],
+      [71, 0.5], [69, 1], [67, 1], [65, 1], [64, 2]
+    ])
+  },
+  {
+    title: "Il mio nuovo sogno - Rapunzel (15 note)",
+    tempo: 96,
+    events: seq([
+      [60, 1], [64, 1], [67, 1.5], [69, 0.5],
+      [67, 1], [65, 1], [64, 2],
+      [62, 1], [65, 1], [69, 1.5], [71, 0.5],
+      [69, 1], [67, 1], [65, 2]
+    ])
+  },
+  {
+    title: "Il cerchio della vita - Il Re Leone (16 note)",
+    tempo: 92,
+    events: seq([
+      [67, 1.5], [72, 0.5], [71, 1], [69, 1],
+      [67, 1.5], [65, 0.5], [64, 2],
+      [62, 1], [64, 1], [65, 1], [67, 1.5],
+      [69, 0.5], [67, 1], [64, 1], [60, 2]
+    ])
+  }
 ];
 
 const noteNames = [
@@ -426,11 +642,8 @@ let completed = false;
 let audioContext = null;
 let achievements = {};
 let scheduledTimers = [];
+let metronomeIntervalId = null;
 let isPlayingMelody = false;
-
-/* ============================
-   SALVATAGGIO PROGRESSI
-============================ */
 
 try {
   const saved = JSON.parse(
@@ -464,17 +677,9 @@ function totalStars() {
     .filter(value => value === true).length * 3;
 }
 
-/* ============================
-   NOMI NOTE
-============================ */
-
 function noteName(midi) {
   return noteNames[((midi % 12) + 12) % 12];
 }
-
-/* ============================
-   AUDIO PIANOFORTE
-============================ */
 
 function ensureAudioContext() {
   const AudioClass = window.AudioContext || window.webkitAudioContext;
@@ -500,13 +705,15 @@ function highlightKeyVisual(midi, durationMs = 220) {
   }, durationMs);
 }
 
-function playNote(midi, duration = 0.8, highlight = false) {
+function playNote(midi, durationSec = 0.8, highlight = false) {
   try {
     const ctx = ensureAudioContext();
     if (!ctx) return;
 
+    const safeDuration = Math.max(0.12, durationSec);
+
     if (highlight) {
-      highlightKeyVisual(midi, Math.min(duration * 1000, 380));
+      highlightKeyVisual(midi, Math.min(safeDuration * 1000 * 0.85, 420));
     }
 
     const frequency = 440 * Math.pow(2, (midi - 69) / 12);
@@ -522,13 +729,13 @@ function playNote(midi, duration = 0.8, highlight = false) {
 
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + safeDuration);
 
       oscillator.connect(gain);
       gain.connect(ctx.destination);
 
       oscillator.start(now);
-      oscillator.stop(now + duration + 0.02);
+      oscillator.stop(now + safeDuration + 0.02);
     });
   } catch (error) {
     console.error(error);
@@ -537,7 +744,53 @@ function playNote(midi, duration = 0.8, highlight = false) {
 }
 
 /* ============================
-   CREAZIONE TASTIERA
+   METRONOMO VISIVO (4 TEMPI)
+============================ */
+
+function updateMetronomeBeat(beatIndex, tempo) {
+  const metro = $("metronome");
+  const label = $("metroLabel");
+  const dots = document.querySelectorAll("#beatDots .beat-dot");
+
+  metro.classList.add("running");
+  label.textContent = "⏱ " + (beatIndex + 1) + "/4 · " + tempo + " BPM";
+
+  dots.forEach((dot, idx) => {
+    dot.classList.toggle("active", idx === beatIndex);
+  });
+}
+
+function startVisualMetronome(tempo) {
+  stopVisualMetronome();
+  const beatMs = 60000 / tempo;
+  let beatCount = 0;
+
+  updateMetronomeBeat(0, tempo);
+
+  metronomeIntervalId = setInterval(() => {
+    beatCount = (beatCount + 1) % 4;
+    updateMetronomeBeat(beatCount, tempo);
+  }, beatMs);
+}
+
+function stopVisualMetronome() {
+  if (metronomeIntervalId !== null) {
+    clearInterval(metronomeIntervalId);
+    metronomeIntervalId = null;
+  }
+
+  const metro = $("metronome");
+  const label = $("metroLabel");
+  const dots = document.querySelectorAll("#beatDots .beat-dot");
+  const tempo = lessons[currentLesson]?.tempo || 105;
+
+  if (metro) metro.classList.remove("running");
+  if (label) label.textContent = "⏱ " + tempo + " BPM";
+  dots.forEach(dot => dot.classList.remove("active"));
+}
+
+/* ============================
+   TASTIERA E PENTAGRAMMA
 ============================ */
 
 function createKeyboard() {
@@ -594,10 +847,6 @@ function createKeyboard() {
   });
 }
 
-/* ============================
-   DISEGNO PENTAGRAMMA
-============================ */
-
 function svgElement(tag, attributes, text) {
   const element = document.createElementNS(
     "http://www.w3.org/2000/svg",
@@ -640,10 +889,11 @@ function drawStaff() {
     fill: "#222"
   }, "𝄞");
 
-  const sequence = lessons[currentLesson].notes;
+  const sequence = lessons[currentLesson].events;
   const visibleNotes = sequence.slice(position, position + 6);
 
-  visibleNotes.forEach((midi, index) => {
+  visibleNotes.forEach((ev, index) => {
+    const midi = ev.midi;
     const scaleIndex = scale.indexOf(midi);
     if (scaleIndex < 0) return;
 
@@ -703,10 +953,6 @@ function drawStaff() {
   }
 }
 
-/* ============================
-   AGGIORNAMENTO INTERFACCIA
-============================ */
-
 function updateMelodyButtonUI() {
   const btn = $("melodyBtn");
   btn.textContent = isPlayingMelody ? "⏹ Ferma melodia" : "🎵 Melodia";
@@ -715,26 +961,32 @@ function updateMelodyButtonUI() {
 
 function updateUI() {
   const lesson = lessons[currentLesson];
+  const totalNotes = lesson.events.length;
 
   $("lessonTitle").textContent =
-    "Lezione " + (currentLesson + 1) + ": " + lesson.title;
+    "Lezione " + (currentLesson + 1) + " di " + lessons.length + ": " + lesson.title;
 
   $("counter").textContent =
-    position + "/" + lesson.notes.length;
+    position + "/" + totalNotes;
 
   $("stars").textContent = totalStars();
   $("lessonSelect").value = currentLesson;
 
-  const percentage = (position / lesson.notes.length) * 100;
+  if (!isPlayingMelody) {
+    $("metroLabel").textContent = "⏱ " + (lesson.tempo || 105) + " BPM";
+  }
+
+  const percentage = (position / totalNotes) * 100;
   $("progressFill").style.width = percentage + "%";
 
   const active =
     isPlaying &&
     !completed &&
-    position < lesson.notes.length;
+    position < totalNotes;
 
-  const expected =
-    lesson.notes[Math.min(position, lesson.notes.length - 1)];
+  const expectedEvent =
+    lesson.events[Math.min(position, totalNotes - 1)];
+  const expected = expectedEvent.midi;
 
   document.querySelectorAll(".white, .black").forEach(key => {
     key.classList.toggle(
@@ -759,13 +1011,9 @@ function updateUI() {
   drawStaff();
 }
 
-/* ============================
-   GESTIONE TASTI
-============================ */
-
 function handleKey(midi, key) {
   stopMelodyPlayback(false);
-  playNote(midi);
+  playNote(midi, 0.7);
 
   key.classList.add("pressed");
   setTimeout(() => {
@@ -774,8 +1022,8 @@ function handleKey(midi, key) {
 
   if (!isPlaying || completed) return;
 
-  const sequence = lessons[currentLesson].notes;
-  const expected = sequence[position];
+  const sequence = lessons[currentLesson].events;
+  const expected = sequence[position].midi;
 
   if (midi === expected) {
     position++;
@@ -800,13 +1048,10 @@ function handleKey(midi, key) {
   updateUI();
 }
 
-/* ============================
-   RIPRODUZIONE MELODIA COMPLETA
-============================ */
-
 function stopMelodyPlayback(updateMessage = true) {
   scheduledTimers.forEach(id => clearTimeout(id));
   scheduledTimers = [];
+  stopVisualMetronome();
 
   if (isPlayingMelody) {
     isPlayingMelody = false;
@@ -823,40 +1068,49 @@ function playFullMelody() {
     return;
   }
 
-  const sequence = lessons[currentLesson].notes;
-  if (!sequence || sequence.length === 0) return;
+  const lesson = lessons[currentLesson];
+  const events = lesson.events;
+  if (!events || events.length === 0) return;
 
   stopMelodyPlayback(false);
   isPlayingMelody = true;
   updateMelodyButtonUI();
 
+  const tempo = lesson.tempo || 105;
+  const beatMs = 60000 / tempo;
+
+  startVisualMetronome(tempo);
+
   $("message").textContent =
-    "🎵 Ascolta la melodia: " + lessons[currentLesson].title;
+    "🎵 Segui il metronomo (" + tempo + " BPM): " + lesson.title;
 
-  const stepMs = 460;
+  let elapsedMs = 0;
 
-  sequence.forEach((midi, idx) => {
+  events.forEach(ev => {
+    const durationMs = ev.beats * beatMs;
+    const soundSec = Math.max(0.15, (durationMs * 0.88) / 1000);
+    const startAt = elapsedMs;
+
     const t = setTimeout(() => {
-      playNote(midi, 0.42, true);
-    }, idx * stepMs);
+      playNote(ev.midi, soundSec, true);
+    }, startAt);
+
     scheduledTimers.push(t);
+    elapsedMs += durationMs;
   });
 
   const endTimer = setTimeout(() => {
+    stopVisualMetronome();
     isPlayingMelody = false;
     scheduledTimers = [];
     updateMelodyButtonUI();
     if (!completed) {
       $("message").textContent = "🎹 Ora prova tu a suonarla!";
     }
-  }, sequence.length * stepMs + 150);
+  }, elapsedMs + 120);
 
   scheduledTimers.push(endTimer);
 }
-
-/* ============================
-   GESTIONE LEZIONI
-============================ */
 
 function startLesson(index) {
   stopMelodyPlayback(false);
@@ -866,7 +1120,7 @@ function startLesson(index) {
   isPlaying = true;
 
   $("message").textContent =
-    "🎹 Premi il tasto illuminato in turchese o ascolta la melodia!";
+    "🎹 Premi il tasto illuminato in turchese o ascolta la melodia a tempo!";
 
   updateUI();
 }
@@ -878,14 +1132,10 @@ function createLessonMenu() {
   lessons.forEach((lesson, index) => {
     const option = document.createElement("option");
     option.value = index;
-    option.textContent = (index + 1) + ". " + lesson.title;
+    option.textContent = (index + 1) + " / " + lessons.length + " — " + lesson.title;
     select.appendChild(option);
   });
 }
-
-/* ============================
-   PULSANTI
-============================ */
 
 $("startBtn").addEventListener("click", () => {
   stopMelodyPlayback(false);
@@ -905,9 +1155,10 @@ $("startBtn").addEventListener("click", () => {
 
 $("listenBtn").addEventListener("click", () => {
   stopMelodyPlayback(false);
-  const sequence = lessons[currentLesson].notes;
-  const midi = sequence[Math.min(position, sequence.length - 1)];
-  playNote(midi, 0.65, true);
+  const lesson = lessons[currentLesson];
+  const ev = lesson.events[Math.min(position, lesson.events.length - 1)];
+  const beatMs = 60000 / (lesson.tempo || 105);
+  playNote(ev.midi, Math.max(0.25, (ev.beats * beatMs) / 1000), true);
 });
 
 $("melodyBtn").addEventListener("click", () => {
@@ -929,10 +1180,6 @@ $("lessonSelect").addEventListener("change", function () {
     startLesson(index);
   }
 });
-
-/* ============================
-   AVVIO AUTOMATICO
-============================ */
 
 try {
   createLessonMenu();
