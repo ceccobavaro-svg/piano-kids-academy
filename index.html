@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.8</title>
+<title>Piano Kids Academy 2.9</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -54,7 +54,7 @@ select {
   border: 1px solid #fff;
   padding: 10px;
   border-radius: 10px;
-  max-width: 420px;
+  max-width: 440px;
 }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible {
@@ -233,6 +233,7 @@ footer {
 "use strict";
 
 var SLOW_FACTOR = 1.45;
+var STORAGE_KEY = "pianoKidsAcademyV29";
 
 function seq(pairs) {
   return pairs.map(function (p) { return { midi: p[0], beats: p[1] || 1 }; });
@@ -252,7 +253,6 @@ var lessons = [
   { title: "Leggi e suona", tempo: 110, events: seq([[64,1],[67,1],[65,1],[62,1],[60,1],[64,2]]) },
   { title: "La grande sfida", tempo: 115, events: seq([[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,2]]) },
 
-  // Classici e temi Disney (15-30 note)
   {
     title: "Fra' Martino",
     tempo: 112,
@@ -362,7 +362,6 @@ var lessons = [
     ])
   },
 
-  // 20 nuovi brani ispirati alla musica italiana 2021-2026 per bambini/ragazzi (>= 15 note)
   {
     title: "Annalisa - Sinceramente (2024)",
     tempo: 114,
@@ -473,22 +472,28 @@ function $(id) { return document.getElementById(id); }
 
 var currentLesson = 0;
 var position = 0;
+var errors = 0;
 var demoIndex = null;
 var scrollOffset = 0;
 var isPlaying = true;
 var completed = false;
 var isSlowMode = false;
 var audioContext = null;
-var achievements = {};
+var achievements = {}; // { [lessonIndex]: bestStars (1..3) }
 var scheduledTimers = [];
 var scrollRafId = null;
 var isPlayingMelody = false;
 
 try {
-  var saved = JSON.parse(localStorage.getItem("pianoKidsAcademyV2") || "{}");
+  var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
   if (saved && typeof saved === "object" && !Array.isArray(saved)) {
     Object.keys(saved).forEach(function (key) {
-      if (saved[key] === true) achievements[String(key)] = true;
+      var val = saved[key];
+      if (val === true) {
+        achievements[String(key)] = 3;
+      } else if (typeof val === "number" && val >= 1 && val <= 3) {
+        achievements[String(key)] = Math.floor(val);
+      }
     });
   }
 } catch (e) {
@@ -497,12 +502,20 @@ try {
 
 function saveProgress() {
   try {
-    localStorage.setItem("pianoKidsAcademyV2", JSON.stringify(achievements));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(achievements));
   } catch (e) {}
 }
 
+function calculateStarsForErrors(errCount) {
+  if (errCount === 0) return 3;
+  if (errCount <= 3) return 2;
+  return 1;
+}
+
 function totalStars() {
-  return Object.values(achievements).filter(function (v) { return v === true; }).length * 3;
+  return Object.values(achievements).reduce(function (sum, val) {
+    return sum + (typeof val === "number" ? val : 0);
+  }, 0);
 }
 
 function noteName(midi) {
@@ -532,30 +545,75 @@ function highlightKeyVisual(midi, durationMs) {
   setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 220);
 }
 
+/* ============================
+   TIMBRO PIANO CON FILTRO PASSA-BASSO
+============================ */
 function playNote(midi, durationSec, highlight) {
   try {
     var ctx = ensureAudioContext();
     if (!ctx) return;
-    var safeDuration = Math.max(0.12, durationSec || 0.7);
+    var safeDuration = Math.max(0.14, durationSec || 0.75);
     if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 850, 450));
 
-    var frequency = 440 * Math.pow(2, (midi - 69) / 12);
+    var baseFreq = 440 * Math.pow(2, (midi - 69) / 12);
     var now = ctx.currentTime;
+    var decayTime = Math.max(0.22, safeDuration + 0.12);
 
-    [1, 2, 3].forEach(function (harmonic, index) {
-      var oscillator = ctx.createOscillator();
-      var gain = ctx.createGain();
-      var peak = [0.22, 0.06, 0.02][index];
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(frequency * harmonic, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + safeDuration);
-      oscillator.connect(gain);
-      gain.connect(ctx.destination);
-      oscillator.start(now);
-      oscillator.stop(now + safeDuration + 0.02);
-    });
+    // Filtro passa-basso dinamico: attacco brillante (martelletto), chiusura graduale
+    var filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.Q.setValueAtTime(1.4, now);
+    var peakCutoff = Math.min(4200, Math.max(900, baseFreq * 7));
+    var restCutoff = Math.min(1400, Math.max(280, baseFreq * 2.2));
+    filter.frequency.setValueAtTime(Math.max(180, baseFreq * 1.5), now);
+    filter.frequency.exponentialRampToValueAtTime(peakCutoff, now + 0.01);
+    filter.frequency.exponentialRampToValueAtTime(restCutoff, now + decayTime);
+
+    // Invilluppo di ampiezza percussivo con decadimento naturale
+    var env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(0.32, now + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.11, now + Math.min(0.16, decayTime * 0.35));
+    env.gain.exponentialRampToValueAtTime(0.0001, now + decayTime);
+
+    env.connect(filter);
+    filter.connect(ctx.destination);
+
+    // Fondamentale in onda triangolare + armoniche dolci per corpo pianistico
+    var osc1 = ctx.createOscillator();
+    var gain1 = ctx.createGain();
+    osc1.type = "triangle";
+    osc1.frequency.setValueAtTime(baseFreq, now);
+    gain1.gain.setValueAtTime(0.75, now);
+    osc1.connect(gain1);
+    gain1.connect(env);
+
+    var osc2 = ctx.createOscillator();
+    var gain2 = ctx.createGain();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(baseFreq * 2, now);
+    gain2.gain.setValueAtTime(0.28, now);
+    gain2.gain.exponentialRampToValueAtTime(0.03, now + decayTime);
+    osc2.connect(gain2);
+    gain2.connect(env);
+
+    var osc3 = ctx.createOscillator();
+    var gain3 = ctx.createGain();
+    osc3.type = "sine";
+    osc3.frequency.setValueAtTime(baseFreq * 3, now);
+    gain3.gain.setValueAtTime(0.09, now);
+    gain3.gain.exponentialRampToValueAtTime(0.004, now + decayTime * 0.65);
+    osc3.connect(gain3);
+    gain3.connect(env);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc3.start(now);
+
+    var stopAt = now + decayTime + 0.03;
+    osc1.stop(stopAt);
+    osc2.stop(stopAt);
+    osc3.stop(stopAt);
   } catch (e) {
     $("message").textContent = "Impossibile riprodurre il suono.";
   }
@@ -708,7 +766,10 @@ function drawStaff() {
   svgElement("text", { x: 28, y: 151, "font-size": 118, "font-family": "serif", fill: "#222" }, "𝄞");
 
   if (completed) {
-    svgElement("text", { x: 470, y: 105, "font-size": 34, "text-anchor": "middle", fill: "#00a84f", "font-weight": "bold" }, "⭐ Lezione completata! ⭐");
+    var earned = achievements[String(currentLesson)] || calculateStarsForErrors(errors);
+    var starText = "★".repeat(earned) + "☆".repeat(3 - earned);
+    svgElement("text", { x: 470, y: 95, "font-size": 30, "text-anchor": "middle", fill: "#00a84f", "font-weight": "bold" }, "Lezione completata!");
+    svgElement("text", { x: 470, y: 135, "font-size": 34, "text-anchor": "middle", fill: "#e69500", "font-weight": "bold" }, starText + " (" + earned + "/3)");
   }
 }
 
@@ -743,7 +804,8 @@ function updateUI() {
   });
 
   if (completed) {
-    $("instruction").textContent = "🏆 Bravissimo/a! Hai completato la lezione!";
+    var best = achievements[String(currentLesson)] || 1;
+    $("instruction").textContent = "🏆 Bravissimo/a! Record lezione: " + "★".repeat(best) + "☆".repeat(3 - best);
   } else if (isPlayingMelody) {
     $("instruction").textContent = "🎵 Nota in verde: " + noteName(expected) + (isSlowMode ? " (modalità lenta)" : "");
   } else if (active) {
@@ -759,7 +821,7 @@ function updateUI() {
 
 function handleKey(midi, key) {
   stopMelodyPlayback(false);
-  playNote(midi, 0.7, false);
+  playNote(midi, 0.75, false);
 
   key.classList.add("pressed");
   setTimeout(function () { key.classList.remove("pressed"); }, 180);
@@ -775,12 +837,25 @@ function handleKey(midi, key) {
     if (position >= sequence.length) {
       completed = true;
       isPlaying = false;
-      achievements[String(currentLesson)] = true;
+
+      var earnedStars = calculateStarsForErrors(errors);
+      var prevBest = achievements[String(currentLesson)] || 0;
+      var newBest = Math.max(prevBest, earnedStars);
+      achievements[String(currentLesson)] = newBest;
       saveProgress();
-      $("message").textContent = "🏆 Fantastico! Hai guadagnato 3 stelle!";
+      createLessonMenu();
+
+      var detailMsg = errors === 0
+        ? "Senza errori! +3 stelle!"
+        : errors <= 3
+          ? errors + " error" + (errors === 1 ? "e" : "i") + " · +2 stelle!"
+          : errors + " errori · +1 stella!";
+
+      $("message").textContent = "🏆 " + detailMsg + " (Record: " + newBest + "/3 ★)";
     }
   } else {
-    $("message").textContent = "💜 Riprova! Cerca il " + noteName(expected) + ".";
+    errors++;
+    $("message").textContent = "💜 Riprova! Cerca il " + noteName(expected) + " (errori: " + errors + ").";
   }
 
   updateUI();
@@ -829,7 +904,7 @@ function playFullMelody() {
 
   events.forEach(function (ev, idx) {
     var durationMs = ev.beats * beatMs;
-    var soundSec = Math.max(0.14, (durationMs * 0.82) / 1000);
+    var soundSec = Math.max(0.16, (durationMs * 0.85) / 1000);
     var startAt = elapsedMs;
     var endAt = elapsedMs + durationMs;
 
@@ -892,6 +967,7 @@ function startLesson(index) {
   stopMelodyPlayback(false);
   currentLesson = index;
   position = 0;
+  errors = 0;
   demoIndex = null;
   scrollOffset = 0;
   completed = false;
@@ -902,13 +978,17 @@ function startLesson(index) {
 
 function createLessonMenu() {
   var select = $("lessonSelect");
+  var previousVal = select.value;
   select.innerHTML = "";
   lessons.forEach(function (lesson, index) {
     var option = document.createElement("option");
     option.value = index;
-    option.textContent = (index + 1) + "/" + lessons.length + " — " + lesson.title + " (" + lesson.events.length + " note)";
+    var best = achievements[String(index)] || 0;
+    var badge = best > 0 ? " [" + "★".repeat(best) + "]" : "";
+    option.textContent = (index + 1) + "/" + lessons.length + " — " + lesson.title + " (" + lesson.events.length + " note)" + badge;
     select.appendChild(option);
   });
+  if (previousVal !== "") select.value = previousVal;
 }
 
 $("startBtn").addEventListener("click", function () {
@@ -924,7 +1004,7 @@ $("listenBtn").addEventListener("click", function () {
   var lesson = lessons[currentLesson];
   var ev = lesson.events[Math.min(position, lesson.events.length - 1)];
   var beatMs = 60000 / getEffectiveTempo(lesson);
-  playNote(ev.midi, Math.max(0.25, (ev.beats * beatMs * 0.85) / 1000), true);
+  playNote(ev.midi, Math.max(0.28, (ev.beats * beatMs * 0.88) / 1000), true);
 });
 
 $("melodyBtn").addEventListener("click", playFullMelody);
@@ -957,10 +1037,4 @@ try {
   createKeyboard();
   startLesson(0);
 } catch (error) {
-  console.error("Errore inizializzazione:", error);
-  $("message").textContent = "Errore di avvio: " + error.message;
-}
-})();
-</script>
-</body>
-</html>
+  console.
