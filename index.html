@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.6</title>
+<title>Piano Kids Academy 2.7</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -103,8 +103,8 @@ button:focus-visible, select:focus-visible {
   padding: 0;
   color: #333;
 }
-.white.target { background: linear-gradient(to bottom, #00d5ba, #aaffee); }
-.white.pressed { background: #12c7aa; }
+.white.target { background: linear-gradient(to bottom, #00e676, #b9f6ca); }
+.white.pressed { background: #00c853; color: #fff; }
 .white .noteLabel {
   position: absolute;
   bottom: 12px;
@@ -127,8 +127,8 @@ button:focus-visible, select:focus-visible {
   border-radius: 0 0 5px 5px;
   padding: 0;
 }
-.black.target { background: linear-gradient(to bottom, #00bfa5, #64ffda); }
-.black.pressed { background: #00c7a8; }
+.black.target { background: linear-gradient(to bottom, #00c853, #69f0ae); }
+.black.pressed { background: #00e676; }
 .controls {
   display: flex;
   justify-content: center;
@@ -143,9 +143,14 @@ button:focus-visible, select:focus-visible {
   padding: 12px 17px;
   border-radius: 12px;
   font-weight: bold;
+  transition: background-color 0.15s, transform 0.1s;
 }
 .control:hover { background: #6700bd; }
-.control.active { background: #00997e; border-color: #aaffee; }
+.control.active {
+  background: #00a152;
+  border-color: #b9f6ca;
+  box-shadow: 0 0 12px rgba(0, 230, 118, 0.45);
+}
 .message {
   text-align: center;
   font-size: clamp(16px, 2vw, 23px);
@@ -164,7 +169,7 @@ button:focus-visible, select:focus-visible {
 .progressFill {
   width: 0%;
   height: 100%;
-  background: #00e5c4;
+  background: #00e676;
   transition: width 0.2s;
 }
 footer {
@@ -212,11 +217,12 @@ footer {
       <button type="button" class="control" id="startBtn">⏸ Pausa</button>
       <button type="button" class="control" id="listenBtn">🔊 Ascolta nota</button>
       <button type="button" class="control" id="melodyBtn">🎵 Melodia</button>
+      <button type="button" class="control" id="slowBtn" aria-pressed="false">🐢 Lento</button>
       <button type="button" class="control" id="repeatBtn">↻ Ripeti</button>
       <button type="button" class="control" id="nextBtn">➡ Prossima lezione</button>
     </div>
 
-    <div class="message" id="message" aria-live="polite">🎹 Premi il tasto turchese!</div>
+    <div class="message" id="message" aria-live="polite">🎹 Premi il tasto verde!</div>
   </div>
 
   <footer>💜 Impariamo a leggere la musica e a suonare il pianoforte!</footer>
@@ -225,6 +231,8 @@ footer {
 <script>
 (function () {
 "use strict";
+
+var SLOW_FACTOR = 1.45; // Rallenta del 45% (più lento, durata proporzionalmente maggiore)
 
 function seq(pairs) {
   return pairs.map(function (p) { return { midi: p[0], beats: p[1] || 1 }; });
@@ -363,12 +371,15 @@ function $(id) { return document.getElementById(id); }
 
 var currentLesson = 0;
 var position = 0;
-var demoIndex = null; // Indice della nota attualmente suonata durante "Melodia"
+var demoIndex = null;
+var scrollOffset = 0; // Scorrimento continuo in "passi nota" durante la melodia
 var isPlaying = true;
 var completed = false;
+var isSlowMode = false;
 var audioContext = null;
 var achievements = {};
 var scheduledTimers = [];
+var scrollRafId = null;
 var isPlayingMelody = false;
 
 try {
@@ -396,6 +407,11 @@ function noteName(midi) {
   return noteNames[((midi % 12) + 12) % 12];
 }
 
+function getEffectiveTempo(lesson) {
+  var base = (lesson && lesson.tempo) ? lesson.tempo : 105;
+  return isSlowMode ? Math.max(55, Math.round(base / SLOW_FACTOR)) : base;
+}
+
 function ensureAudioContext() {
   var AudioClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioClass) {
@@ -411,15 +427,15 @@ function highlightKeyVisual(midi, durationMs) {
   var key = document.querySelector('.white[data-midi="' + midi + '"], .black[data-midi="' + midi + '"]');
   if (!key) return;
   key.classList.add("pressed");
-  setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 200);
+  setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 220);
 }
 
 function playNote(midi, durationSec, highlight) {
   try {
     var ctx = ensureAudioContext();
     if (!ctx) return;
-    var safeDuration = Math.max(0.11, durationSec || 0.7);
-    if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 850, 420));
+    var safeDuration = Math.max(0.12, durationSec || 0.7);
+    if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 850, 450));
 
     var frequency = 440 * Math.pow(2, (midi - 69) / 12);
     var now = ctx.currentTime;
@@ -505,28 +521,49 @@ function drawStaff() {
     svgElement("line", { x1: 15, y1: y, x2: 885, y2: y, stroke: "#222", "stroke-width": 2 });
   });
 
-  svgElement("text", { x: 28, y: 151, "font-size": 118, "font-family": "serif", fill: "#222" }, "𝄞");
-
   var sequence = lessons[currentLesson].events;
-  var startPos = (isPlayingMelody && demoIndex !== null) ? demoIndex : position;
-  var visibleNotes = sequence.slice(startPos, startPos + 6);
+  var spacing = 115;
+  var anchorX = 195;
 
-  visibleNotes.forEach(function (ev, index) {
+  // Durante la melodia il pentagramma scorre fluidamente in base a scrollOffset
+  var baseIndex = isPlayingMelody ? Math.floor(scrollOffset) : position;
+  var frac = isPlayingMelody ? (scrollOffset - baseIndex) : 0;
+
+  var startIdx = Math.max(0, baseIndex - 1);
+  var endIdx = Math.min(sequence.length, baseIndex + 7);
+
+  for (var i = startIdx; i < endIdx; i++) {
+    var ev = sequence[i];
     var scaleIndex = scale.indexOf(ev.midi);
-    if (scaleIndex < 0) return;
+    if (scaleIndex < 0) continue;
+
+    var relPos = (i - baseIndex) - frac;
+    var x = anchorX + relPos * spacing;
+
+    // Nasconde le note che scorrono sotto la chiave di violino
+    if (x < 92 || x > 895) continue;
 
     var y = 168 - scaleIndex * 12;
-    var x = 190 + index * 115;
-    var isCurrentNote = index === 0;
-    var color = isCurrentNote ? "#00a88c" : "#222";
+    var isCurrentPlaying = isPlayingMelody && i === demoIndex;
+    var isCurrentTarget = !isPlayingMelody && !completed && i === position;
+    var isHighlightedGreen = isCurrentPlaying || isCurrentTarget;
+
+    var color = isHighlightedGreen ? "#00c853" : "#222";
     var isHalfOrMore = ev.beats >= 2;
     var isEighth = ev.beats <= 0.5;
 
-    // Indicatore visivo sopra la nota attiva da suonare/ascoltare
-    if (isCurrentNote && !completed) {
+    if (isHighlightedGreen) {
+      // Alone verde morbido attorno alla nota suonata / attiva
+      svgElement("ellipse", {
+        cx: x, cy: y, rx: 24, ry: 17,
+        transform: "rotate(-20 " + x + " " + y + ")",
+        fill: "rgba(0, 200, 83, 0.22)"
+      });
+
+      // Freccia verde sopra la nota suonata / da suonare
       svgElement("polygon", {
-        points: (x - 8) + "," + (y - 82) + " " + (x + 8) + "," + (y - 82) + " " + x + "," + (y - 70),
-        fill: "#00a88c"
+        points: (x - 9) + "," + (y - 84) + " " + (x + 9) + "," + (y - 84) + " " + x + "," + (y - 70),
+        fill: "#00c853"
       });
     }
 
@@ -540,7 +577,7 @@ function drawStaff() {
       transform: "rotate(-20 " + x + " " + y + ")",
       fill: isHalfOrMore ? "#ffffff" : color,
       stroke: color,
-      "stroke-width": isHalfOrMore ? 4 : 1
+      "stroke-width": isHalfOrMore ? 4 : 1.5
     });
 
     svgElement("line", { x1: x + 15, y1: y, x2: x + 15, y2: y - 65, stroke: color, "stroke-width": 4 });
@@ -558,23 +595,35 @@ function drawStaff() {
     svgElement("text", {
       x: x,
       y: 202,
-      "font-size": isCurrentNote ? 21 : 19,
-      "font-weight": isCurrentNote ? "bold" : "normal",
+      "font-size": isHighlightedGreen ? 21 : 19,
+      "font-weight": isHighlightedGreen ? "bold" : "normal",
       "text-anchor": "middle",
-      fill: isCurrentNote ? "#008f77" : "#444",
+      fill: isHighlightedGreen ? "#00963f" : "#444",
       "font-family": "Arial"
     }, noteName(ev.midi));
+  }
+
+  // Copertura sinistra pulita dietro la chiave di violino durante lo scorrimento
+  svgElement("rect", { x: 0, y: 0, width: 96, height: 210, fill: "#ffffff" });
+  [48, 72, 96, 120, 144].forEach(function (ly) {
+    svgElement("line", { x1: 15, y1: ly, x2: 96, y2: ly, stroke: "#222", "stroke-width": 2 });
   });
+  svgElement("text", { x: 28, y: 151, "font-size": 118, "font-family": "serif", fill: "#222" }, "𝄞");
 
   if (completed) {
-    svgElement("text", { x: 450, y: 105, "font-size": 34, "text-anchor": "middle", fill: "#00a88c", "font-weight": "bold" }, "⭐ Lezione completata! ⭐");
+    svgElement("text", { x: 470, y: 105, "font-size": 34, "text-anchor": "middle", fill: "#00a84f", "font-weight": "bold" }, "⭐ Lezione completata! ⭐");
   }
 }
 
-function updateMelodyButtonUI() {
-  var btn = $("melodyBtn");
-  btn.textContent = isPlayingMelody ? "⏹ Ferma melodia" : "🎵 Melodia";
-  btn.classList.toggle("active", isPlayingMelody);
+function updateButtonsUI() {
+  var melBtn = $("melodyBtn");
+  melBtn.textContent = isPlayingMelody ? "⏹ Ferma melodia" : "🎵 Melodia";
+  melBtn.classList.toggle("active", isPlayingMelody);
+
+  var slowBtn = $("slowBtn");
+  slowBtn.textContent = isSlowMode ? "🐢 Lento: ON" : "🐢 Lento";
+  slowBtn.classList.toggle("active", isSlowMode);
+  slowBtn.setAttribute("aria-pressed", isSlowMode ? "true" : "false");
 }
 
 function updateUI() {
@@ -599,7 +648,7 @@ function updateUI() {
   if (completed) {
     $("instruction").textContent = "🏆 Bravissimo/a! Hai completato la lezione!";
   } else if (isPlayingMelody) {
-    $("instruction").textContent = "🎵 Ascolta e segui la nota " + noteName(expected) + " sul pentagramma!";
+    $("instruction").textContent = "🎵 Nota in verde: " + noteName(expected) + (isSlowMode ? " (modalità lenta)" : "");
   } else if (active) {
     $("instruction").textContent = "🎼 Suona il " + noteName(expected) + " sul pianoforte!";
   } else {
@@ -607,7 +656,7 @@ function updateUI() {
   }
 
   $("startBtn").textContent = isPlaying ? "⏸ Pausa" : "▶ Riprendi";
-  updateMelodyButtonUI();
+  updateButtonsUI();
   drawStaff();
 }
 
@@ -643,11 +692,15 @@ function handleKey(midi, key) {
 function stopMelodyPlayback(updateMessage) {
   scheduledTimers.forEach(function (id) { clearTimeout(id); });
   scheduledTimers = [];
+  if (scrollRafId !== null) {
+    cancelAnimationFrame(scrollRafId);
+    scrollRafId = null;
+  }
   demoIndex = null;
+  scrollOffset = 0;
 
   if (isPlayingMelody) {
     isPlayingMelody = false;
-    updateMelodyButtonUI();
     updateUI();
     if (updateMessage) $("message").textContent = "🎵 Melodia fermata. Tocca a te!";
   }
@@ -666,19 +719,24 @@ function playFullMelody() {
   stopMelodyPlayback(false);
   isPlayingMelody = true;
   demoIndex = 0;
-  updateMelodyButtonUI();
+  scrollOffset = 0;
+
+  var effTempo = getEffectiveTempo(lesson);
+  var beatMs = 60000 / effTempo;
+
+  $("message").textContent = "🎵 Segui la nota verde (" + effTempo + " BPM" + (isSlowMode ? " · Lento" : "") + "): " + lesson.title;
   updateUI();
 
-  var tempo = lesson.tempo || 105;
-  var beatMs = 60000 / tempo;
-
-  $("message").textContent = "🎵 Segui il pentagramma: " + lesson.title;
-
   var elapsedMs = 0;
+  var noteWindows = [];
+
   events.forEach(function (ev, idx) {
     var durationMs = ev.beats * beatMs;
-    var soundSec = Math.max(0.11, (durationMs * 0.80) / 1000);
+    var soundSec = Math.max(0.14, (durationMs * 0.82) / 1000);
     var startAt = elapsedMs;
+    var endAt = elapsedMs + durationMs;
+
+    noteWindows.push({ idx: idx, startAt: startAt, endAt: endAt });
 
     var t = setTimeout(function () {
       demoIndex = idx;
@@ -687,17 +745,42 @@ function playFullMelody() {
     }, startAt);
 
     scheduledTimers.push(t);
-    elapsedMs += durationMs;
+    elapsedMs = endAt;
   });
 
+  var totalDurationMs = elapsedMs;
+  var startPerf = performance.now();
+
+  function tickScroll(now) {
+    if (!isPlayingMelody) return;
+    var elapsed = now - startPerf;
+    var progress = Math.min(1, elapsed / Math.max(1, totalDurationMs));
+
+    // Calcola la posizione frazionaria tra le note in base al tempo trascorso
+    var currentOffset = events.length - 1;
+    for (var w = 0; w < noteWindows.length; w++) {
+      var win = noteWindows[w];
+      if (elapsed >= win.startAt && elapsed <= win.endAt) {
+        var span = Math.max(1, win.endAt - win.startAt);
+        currentOffset = win.idx + ((elapsed - win.startAt) / span);
+        break;
+      }
+    }
+
+    scrollOffset = currentOffset;
+    drawStaff();
+
+    if (progress < 1) {
+      scrollRafId = requestAnimationFrame(tickScroll);
+    }
+  }
+
+  scrollRafId = requestAnimationFrame(tickScroll);
+
   var endTimer = setTimeout(function () {
-    isPlayingMelody = false;
-    demoIndex = null;
-    scheduledTimers = [];
-    updateMelodyButtonUI();
-    updateUI();
+    stopMelodyPlayback(false);
     if (!completed) $("message").textContent = "🎹 Ora prova tu a suonarla!";
-  }, elapsedMs + 100);
+  }, totalDurationMs + 120);
 
   scheduledTimers.push(endTimer);
 }
@@ -707,9 +790,10 @@ function startLesson(index) {
   currentLesson = index;
   position = 0;
   demoIndex = null;
+  scrollOffset = 0;
   completed = false;
   isPlaying = true;
-  $("message").textContent = "🎹 Premi il tasto indicato o ascolta la melodia!";
+  $("message").textContent = "🎹 Premi il tasto verde o ascolta la melodia!";
   updateUI();
 }
 
@@ -736,11 +820,27 @@ $("listenBtn").addEventListener("click", function () {
   stopMelodyPlayback(false);
   var lesson = lessons[currentLesson];
   var ev = lesson.events[Math.min(position, lesson.events.length - 1)];
-  var beatMs = 60000 / (lesson.tempo || 105);
+  var beatMs = 60000 / getEffectiveTempo(lesson);
   playNote(ev.midi, Math.max(0.25, (ev.beats * beatMs * 0.85) / 1000), true);
 });
 
 $("melodyBtn").addEventListener("click", playFullMelody);
+
+$("slowBtn").addEventListener("click", function () {
+  var wasPlaying = isPlayingMelody;
+  if (wasPlaying) stopMelodyPlayback(false);
+  isSlowMode = !isSlowMode;
+  updateButtonsUI();
+  $("message").textContent = isSlowMode
+    ? "🐢 Modalità Lento attiva: melodie rallentate proporzionalmente."
+    : "⚡ Velocità normale ripristinata.";
+  if (wasPlaying) {
+    playFullMelody();
+  } else {
+    updateUI();
+  }
+});
+
 $("repeatBtn").addEventListener("click", function () { startLesson(currentLesson); });
 $("nextBtn").addEventListener("click", function () { startLesson((currentLesson + 1) % lessons.length); });
 
