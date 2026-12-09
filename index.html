@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.5</title>
+<title>Piano Kids Academy 2.6</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -47,12 +47,6 @@ h1 { font-size: clamp(21px, 3vw, 34px); margin: 0; }
   flex-wrap: wrap;
   gap: 12px;
 }
-.status-group {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
-}
 select, button { font-family: inherit; font-size: 16px; }
 select {
   background: #5300a2;
@@ -60,7 +54,7 @@ select {
   border: 1px solid #fff;
   padding: 10px;
   border-radius: 10px;
-  max-width: 340px;
+  max-width: 360px;
 }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible {
@@ -68,47 +62,6 @@ button:focus-visible, select:focus-visible {
   outline-offset: 2px;
 }
 .progress { font-size: 18px; font-weight: bold; }
-.metronome {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #51009b;
-  padding: 7px 13px;
-  border-radius: 20px;
-  border: 1px solid #ffffff44;
-  opacity: 0.85;
-  transition: opacity 0.2s, border-color 0.2s;
-}
-.metronome.running {
-  opacity: 1;
-  border-color: #00ffcf;
-}
-.metronome-label {
-  font-size: 13px;
-  font-weight: bold;
-  margin-right: 2px;
-}
-.beat-dots { display: flex; align-items: center; gap: 6px; }
-.beat-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #36006b;
-  border: 2px solid #ffffff55;
-  transition: transform 0.08s ease-out, background-color 0.08s ease-out;
-}
-.beat-dot.active {
-  background: #00ffcf;
-  border-color: #fff;
-  transform: scale(1.28);
-  box-shadow: 0 0 10px #00ffcf;
-}
-.beat-dot.accent.active {
-  background: #ffe600;
-  border-color: #fff;
-  transform: scale(1.42);
-  box-shadow: 0 0 12px #ffe600;
-}
 .staffbox {
   background: #fff;
   border-radius: 15px;
@@ -240,18 +193,7 @@ footer {
   <div class="panel">
     <div class="topbar">
       <label>📚 Lezione: <select id="lessonSelect"></select></label>
-      <div class="status-group">
-        <div class="metronome" id="metronome" aria-label="Metronomo visivo">
-          <span class="metronome-label" id="metroLabel">⏱ 100 BPM</span>
-          <div class="beat-dots" id="beatDots">
-            <span class="beat-dot accent"></span>
-            <span class="beat-dot"></span>
-            <span class="beat-dot"></span>
-            <span class="beat-dot"></span>
-          </div>
-        </div>
-        <div class="progress">🎯 <span id="counter">0/3</span></div>
-      </div>
+      <div class="progress">🎯 <span id="counter">0/3</span></div>
     </div>
 
     <div class="staffbox">
@@ -302,8 +244,7 @@ var lessons = [
   { title: "Leggi e suona", tempo: 110, events: seq([[64,1],[67,1],[65,1],[62,1],[60,1],[64,2]]) },
   { title: "La grande sfida", tempo: 115, events: seq([[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,2]]) },
 
-  // Canzoni con conteggio reale (16-26 note) e tempi musicali esatti:
-  // 13. Fra' Martino (16 note esatte: 4 + 4 + 4 + 4)
+  // Canzoni con conteggio reale (15-30 note) e tempi musicali esatti:
   {
     title: "Fra' Martino",
     tempo: 112,
@@ -315,7 +256,6 @@ var lessons = [
       [60,1],[60,2]
     ])
   },
-  // 14. Fra' Martino completo con ritornello finale (26 note esatte)
   {
     title: "Fra' Martino completo",
     tempo: 112,
@@ -328,7 +268,6 @@ var lessons = [
       [67,0.5],[69,0.5],[67,0.5],[65,0.5],[64,1],[60,1]
     ])
   },
-  // 15. Twinkle Twinkle (21 note esatte: A + B + B1)
   {
     title: "Twinkle Twinkle (Strofa)",
     tempo: 104,
@@ -338,7 +277,6 @@ var lessons = [
       [67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2]
     ])
   },
-  // 16. Twinkle Twinkle completa (28 note esatte: A + B + B + A)
   {
     title: "Twinkle Twinkle completa",
     tempo: 106,
@@ -349,7 +287,6 @@ var lessons = [
       [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2]
     ])
   },
-  // 17. Ode alla Gioia - Tema A (15 note esatte)
   {
     title: "Ode alla Gioia (Tema A)",
     tempo: 116,
@@ -360,7 +297,6 @@ var lessons = [
       [64,1.5],[62,0.5],[62,2]
     ])
   },
-  // 18. Ode alla Gioia - Tema A + B (30 note esatte)
   {
     title: "Ode alla Gioia completa",
     tempo: 116,
@@ -375,7 +311,6 @@ var lessons = [
       [62,1.5],[60,0.5],[60,2]
     ])
   },
-  // 19. Jingle Bells (25 note esatte - tutto il ritornello)
   {
     title: "Jingle Bells (Ritornello)",
     tempo: 126,
@@ -388,7 +323,6 @@ var lessons = [
       [64,1],[62,1],[62,1],[64,1],[62,2]
     ])
   },
-  // 20. Alba sorgerà - Frozen (18 note esatte)
   {
     title: "Alba sorgerà - Frozen",
     tempo: 112,
@@ -399,7 +333,6 @@ var lessons = [
       [71,0.5],[69,1],[67,1],[65,1],[64,1],[62,1],[60,2]
     ])
   },
-  // 21. Il mio nuovo sogno - Rapunzel (16 note esatte)
   {
     title: "Il mio nuovo sogno - Rapunzel",
     tempo: 98,
@@ -410,7 +343,6 @@ var lessons = [
       [69,1],[67,1],[65,1],[62,1],[60,2]
     ])
   },
-  // 22. Il cerchio della vita - Il Re Leone (17 note esatte)
   {
     title: "Il cerchio della vita - Re Leone",
     tempo: 94,
@@ -431,12 +363,12 @@ function $(id) { return document.getElementById(id); }
 
 var currentLesson = 0;
 var position = 0;
+var demoIndex = null; // Indice della nota attualmente suonata durante "Melodia"
 var isPlaying = true;
 var completed = false;
 var audioContext = null;
 var achievements = {};
 var scheduledTimers = [];
-var metronomeIntervalId = null;
 var isPlayingMelody = false;
 
 try {
@@ -475,25 +407,6 @@ function ensureAudioContext() {
   return audioContext;
 }
 
-function playMetronomeTick(isAccent) {
-  try {
-    var ctx = ensureAudioContext();
-    if (!ctx) return;
-    var now = ctx.currentTime;
-    var osc = ctx.createOscillator();
-    var gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(isAccent ? 1050 : 780, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(isAccent ? 0.07 : 0.035, now + 0.005);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.05);
-  } catch (e) {}
-}
-
 function highlightKeyVisual(midi, durationMs) {
   var key = document.querySelector('.white[data-midi="' + midi + '"], .black[data-midi="' + midi + '"]');
   if (!key) return;
@@ -506,65 +419,28 @@ function playNote(midi, durationSec, highlight) {
     var ctx = ensureAudioContext();
     if (!ctx) return;
     var safeDuration = Math.max(0.11, durationSec || 0.7);
-    if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 800, 420));
+    if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 850, 420));
 
     var frequency = 440 * Math.pow(2, (midi - 69) / 12);
     var now = ctx.currentTime;
 
     [1, 2, 3].forEach(function (harmonic, index) {
-      var osc = ctx.createOscillator();
+      var oscillator = ctx.createOscillator();
       var gain = ctx.createGain();
       var peak = [0.22, 0.06, 0.02][index];
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(frequency * harmonic, now);
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(frequency * harmonic, now);
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + safeDuration);
-      osc.connect(gain);
+      oscillator.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + safeDuration + 0.02);
+      oscillator.start(now);
+      oscillator.stop(now + safeDuration + 0.02);
     });
   } catch (e) {
     $("message").textContent = "Impossibile riprodurre il suono.";
   }
-}
-
-function updateMetronomeBeat(beatIndex, tempo) {
-  var metro = $("metronome");
-  var label = $("metroLabel");
-  var dots = document.querySelectorAll("#beatDots .beat-dot");
-  if (metro) metro.classList.add("running");
-  if (label) label.textContent = "⏱ " + (beatIndex + 1) + "/4 · " + tempo + " BPM";
-  dots.forEach(function (dot, idx) {
-    dot.classList.toggle("active", idx === beatIndex);
-  });
-  playMetronomeTick(beatIndex === 0);
-}
-
-function startVisualMetronome(tempo) {
-  stopVisualMetronome();
-  var beatMs = 60000 / tempo;
-  var beatCount = 0;
-  updateMetronomeBeat(0, tempo);
-  metronomeIntervalId = setInterval(function () {
-    beatCount = (beatCount + 1) % 4;
-    updateMetronomeBeat(beatCount, tempo);
-  }, beatMs);
-}
-
-function stopVisualMetronome() {
-  if (metronomeIntervalId !== null) {
-    clearInterval(metronomeIntervalId);
-    metronomeIntervalId = null;
-  }
-  var metro = $("metronome");
-  var label = $("metroLabel");
-  var dots = document.querySelectorAll("#beatDots .beat-dot");
-  var lesson = lessons[currentLesson] || { tempo: 105 };
-  if (metro) metro.classList.remove("running");
-  if (label) label.textContent = "⏱ " + lesson.tempo + " BPM";
-  dots.forEach(function (dot) { dot.classList.remove("active"); });
 }
 
 function createKeyboard() {
@@ -632,7 +508,8 @@ function drawStaff() {
   svgElement("text", { x: 28, y: 151, "font-size": 118, "font-family": "serif", fill: "#222" }, "𝄞");
 
   var sequence = lessons[currentLesson].events;
-  var visibleNotes = sequence.slice(position, position + 6);
+  var startPos = (isPlayingMelody && demoIndex !== null) ? demoIndex : position;
+  var visibleNotes = sequence.slice(startPos, startPos + 6);
 
   visibleNotes.forEach(function (ev, index) {
     var scaleIndex = scale.indexOf(ev.midi);
@@ -640,16 +517,24 @@ function drawStaff() {
 
     var y = 168 - scaleIndex * 12;
     var x = 190 + index * 115;
-    var color = index === 0 ? "#00bfa9" : "#222";
+    var isCurrentNote = index === 0;
+    var color = isCurrentNote ? "#00a88c" : "#222";
     var isHalfOrMore = ev.beats >= 2;
     var isEighth = ev.beats <= 0.5;
+
+    // Indicatore visivo sopra la nota attiva da suonare/ascoltare
+    if (isCurrentNote && !completed) {
+      svgElement("polygon", {
+        points: (x - 8) + "," + (y - 82) + " " + (x + 8) + "," + (y - 82) + " " + x + "," + (y - 70),
+        fill: "#00a88c"
+      });
+    }
 
     if (y === 168 || y <= 36) {
       var ledgerY = y === 168 ? 168 : 36;
       svgElement("line", { x1: x - 27, y1: ledgerY, x2: x + 27, y2: ledgerY, stroke: color, "stroke-width": 3 });
     }
 
-    // Testa della nota (vuota se minima >= 2 battiti, piena altrimenti)
     svgElement("ellipse", {
       cx: x, cy: y, rx: 17, ry: 11,
       transform: "rotate(-20 " + x + " " + y + ")",
@@ -658,10 +543,8 @@ function drawStaff() {
       "stroke-width": isHalfOrMore ? 4 : 1
     });
 
-    // Gambo
     svgElement("line", { x1: x + 15, y1: y, x2: x + 15, y2: y - 65, stroke: color, "stroke-width": 4 });
 
-    // Codetta per le note veloci (crome da 0.5 battiti)
     if (isEighth) {
       svgElement("path", {
         d: "M " + (x + 15) + " " + (y - 65) + " Q " + (x + 36) + " " + (y - 50) + " " + (x + 30) + " " + (y - 30),
@@ -672,7 +555,15 @@ function drawStaff() {
       });
     }
 
-    svgElement("text", { x: x, y: 202, "font-size": 19, "text-anchor": "middle", fill: "#444", "font-family": "Arial" }, noteName(ev.midi));
+    svgElement("text", {
+      x: x,
+      y: 202,
+      "font-size": isCurrentNote ? 21 : 19,
+      "font-weight": isCurrentNote ? "bold" : "normal",
+      "text-anchor": "middle",
+      fill: isCurrentNote ? "#008f77" : "#444",
+      "font-family": "Arial"
+    }, noteName(ev.midi));
   });
 
   if (completed) {
@@ -695,14 +586,11 @@ function updateUI() {
   $("stars").textContent = totalStars();
   $("lessonSelect").value = currentLesson;
 
-  if (!isPlayingMelody) {
-    $("metroLabel").textContent = "⏱ " + lesson.tempo + " BPM";
-  }
-
   $("progressFill").style.width = ((position / totalNotes) * 100) + "%";
 
-  var active = isPlaying && !completed && position < totalNotes;
-  var expected = lesson.events[Math.min(position, totalNotes - 1)].midi;
+  var active = isPlaying && !completed && position < totalNotes && !isPlayingMelody;
+  var activeIndex = isPlayingMelody && demoIndex !== null ? demoIndex : Math.min(position, totalNotes - 1);
+  var expected = lesson.events[activeIndex].midi;
 
   document.querySelectorAll(".white, .black").forEach(function (key) {
     key.classList.toggle("target", active && Number(key.dataset.midi) === expected);
@@ -710,6 +598,8 @@ function updateUI() {
 
   if (completed) {
     $("instruction").textContent = "🏆 Bravissimo/a! Hai completato la lezione!";
+  } else if (isPlayingMelody) {
+    $("instruction").textContent = "🎵 Ascolta e segui la nota " + noteName(expected) + " sul pentagramma!";
   } else if (active) {
     $("instruction").textContent = "🎼 Suona il " + noteName(expected) + " sul pianoforte!";
   } else {
@@ -753,11 +643,12 @@ function handleKey(midi, key) {
 function stopMelodyPlayback(updateMessage) {
   scheduledTimers.forEach(function (id) { clearTimeout(id); });
   scheduledTimers = [];
-  stopVisualMetronome();
+  demoIndex = null;
 
   if (isPlayingMelody) {
     isPlayingMelody = false;
     updateMelodyButtonUI();
+    updateUI();
     if (updateMessage) $("message").textContent = "🎵 Melodia fermata. Tocca a te!";
   }
 }
@@ -774,32 +665,39 @@ function playFullMelody() {
 
   stopMelodyPlayback(false);
   isPlayingMelody = true;
+  demoIndex = 0;
   updateMelodyButtonUI();
+  updateUI();
 
   var tempo = lesson.tempo || 105;
   var beatMs = 60000 / tempo;
 
-  startVisualMetronome(tempo);
-  $("message").textContent = "🎵 Segui il metronomo (" + tempo + " BPM): " + lesson.title;
+  $("message").textContent = "🎵 Segui il pentagramma: " + lesson.title;
 
   var elapsedMs = 0;
-  events.forEach(function (ev) {
+  events.forEach(function (ev, idx) {
     var durationMs = ev.beats * beatMs;
-    // Stacco del 22% (0.78) così le note ripetute si sentono bene a tempo
-    var soundSec = Math.max(0.11, (durationMs * 0.78) / 1000);
+    var soundSec = Math.max(0.11, (durationMs * 0.80) / 1000);
     var startAt = elapsedMs;
-    var t = setTimeout(function () { playNote(ev.midi, soundSec, true); }, startAt);
+
+    var t = setTimeout(function () {
+      demoIndex = idx;
+      playNote(ev.midi, soundSec, true);
+      updateUI();
+    }, startAt);
+
     scheduledTimers.push(t);
     elapsedMs += durationMs;
   });
 
   var endTimer = setTimeout(function () {
-    stopVisualMetronome();
     isPlayingMelody = false;
+    demoIndex = null;
     scheduledTimers = [];
     updateMelodyButtonUI();
+    updateUI();
     if (!completed) $("message").textContent = "🎹 Ora prova tu a suonarla!";
-  }, elapsedMs + 120);
+  }, elapsedMs + 100);
 
   scheduledTimers.push(endTimer);
 }
@@ -808,9 +706,10 @@ function startLesson(index) {
   stopMelodyPlayback(false);
   currentLesson = index;
   position = 0;
+  demoIndex = null;
   completed = false;
   isPlaying = true;
-  $("message").textContent = "🎹 Premi il tasto illuminato in turchese o ascolta la melodia!";
+  $("message").textContent = "🎹 Premi il tasto indicato o ascolta la melodia!";
   updateUI();
 }
 
