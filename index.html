@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7600d4">
-<title>Piano Kids Academy 2.4</title>
+<title>Piano Kids Academy 2.5</title>
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 body {
@@ -60,7 +60,7 @@ select {
   border: 1px solid #fff;
   padding: 10px;
   border-radius: 10px;
-  max-width: 320px;
+  max-width: 340px;
 }
 button { cursor: pointer; }
 button:focus-visible, select:focus-visible {
@@ -76,7 +76,7 @@ button:focus-visible, select:focus-visible {
   padding: 7px 13px;
   border-radius: 20px;
   border: 1px solid #ffffff44;
-  opacity: 0.8;
+  opacity: 0.85;
   transition: opacity 0.2s, border-color 0.2s;
 }
 .metronome.running {
@@ -301,55 +301,125 @@ var lessons = [
   { title: "Prima melodia", tempo: 110, events: seq([[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2]]) },
   { title: "Leggi e suona", tempo: 110, events: seq([[64,1],[67,1],[65,1],[62,1],[60,1],[64,2]]) },
   { title: "La grande sfida", tempo: 115, events: seq([[60,1],[62,1],[64,1],[65,1],[67,1],[69,1],[71,1],[72,2]]) },
+
+  // Canzoni con conteggio reale (16-26 note) e tempi musicali esatti:
+  // 13. Fra' Martino (16 note esatte: 4 + 4 + 4 + 4)
   {
-    title: "Fra' Martino (16 note)",
-    tempo: 116,
-    events: seq([[60,1],[62,1],[64,1],[60,1],[60,1],[62,1],[64,1],[60,1],[64,1],[65,1],[67,2],[64,1],[65,1],[67,2]])
+    title: "Fra' Martino",
+    tempo: 112,
+    events: seq([
+      [60,1],[62,1],[64,1],[60,1],
+      [60,1],[62,1],[64,1],[60,1],
+      [64,1],[65,1],[67,2],
+      [64,1],[65,1],[67,2],
+      [60,1],[60,2]
+    ])
   },
+  // 14. Fra' Martino completo con ritornello finale (26 note esatte)
   {
-    title: "Fra' Martino con campane (20 note)",
-    tempo: 116,
-    events: seq([[60,1],[62,1],[64,1],[60,1],[64,1],[65,1],[67,2],[67,0.5],[69,0.5],[67,0.5],[65,0.5],[64,1],[60,1],[60,1],[67,1],[60,2],[60,1],[67,1],[60,2]])
+    title: "Fra' Martino completo",
+    tempo: 112,
+    events: seq([
+      [60,1],[62,1],[64,1],[60,1],
+      [60,1],[62,1],[64,1],[60,1],
+      [64,1],[65,1],[67,2],
+      [64,1],[65,1],[67,2],
+      [67,0.5],[69,0.5],[67,0.5],[65,0.5],[64,1],[60,1],
+      [67,0.5],[69,0.5],[67,0.5],[65,0.5],[64,1],[60,1]
+    ])
   },
+  // 15. Twinkle Twinkle (21 note esatte: A + B + B1)
   {
-    title: "Twinkle Twinkle (18 note)",
+    title: "Twinkle Twinkle (Strofa)",
     tempo: 104,
-    events: seq([[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[67,1],[67,1],[65,1],[65,1]])
+    events: seq([
+      [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],
+      [65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],
+      [67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2]
+    ])
   },
+  // 16. Twinkle Twinkle completa (28 note esatte: A + B + B + A)
   {
-    title: "Twinkle Twinkle completa (24 note)",
+    title: "Twinkle Twinkle completa",
     tempo: 106,
-    events: seq([[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[60,1],[67,1],[60,2]])
+    events: seq([
+      [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],
+      [65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],
+      [67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],
+      [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2]
+    ])
   },
+  // 17. Ode alla Gioia - Tema A (15 note esatte)
   {
-    title: "Ode alla Gioia - Beethoven (15 note)",
-    tempo: 114,
-    events: seq([[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,0.5],[62,2]])
+    title: "Ode alla Gioia (Tema A)",
+    tempo: 116,
+    events: seq([
+      [64,1],[64,1],[65,1],[67,1],
+      [67,1],[65,1],[64,1],[62,1],
+      [60,1],[60,1],[62,1],[64,1],
+      [64,1.5],[62,0.5],[62,2]
+    ])
   },
+  // 18. Ode alla Gioia - Tema A + B (30 note esatte)
   {
-    title: "Ode alla Gioia - Strofa completa (16 note)",
-    tempo: 114,
-    events: seq([[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[62,1.5],[60,0.5],[60,2],[62,1]])
+    title: "Ode alla Gioia completa",
+    tempo: 116,
+    events: seq([
+      [64,1],[64,1],[65,1],[67,1],
+      [67,1],[65,1],[64,1],[62,1],
+      [60,1],[60,1],[62,1],[64,1],
+      [64,1.5],[62,0.5],[62,2],
+      [64,1],[64,1],[65,1],[67,1],
+      [67,1],[65,1],[64,1],[62,1],
+      [60,1],[60,1],[62,1],[64,1],
+      [62,1.5],[60,0.5],[60,2]
+    ])
   },
+  // 19. Jingle Bells (25 note esatte - tutto il ritornello)
   {
-    title: "Jingle Bells (15 note)",
-    tempo: 124,
-    events: seq([[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1],[62,1],[64,2],[65,1],[65,1],[65,1],[65,1]])
+    title: "Jingle Bells (Ritornello)",
+    tempo: 126,
+    events: seq([
+      [64,1],[64,1],[64,2],
+      [64,1],[64,1],[64,2],
+      [64,1],[67,1],[60,1.5],[62,0.5],[64,4],
+      [65,1],[65,1],[65,1.5],[65,0.5],
+      [65,1],[64,1],[64,1],[64,0.5],[64,0.5],
+      [64,1],[62,1],[62,1],[64,1],[62,2]
+    ])
   },
+  // 20. Alba sorgerà - Frozen (18 note esatte)
   {
-    title: "Alba sorgerà - Frozen (16 note)",
-    tempo: 108,
-    events: seq([[67,1],[64,1],[67,1],[72,1.5],[71,0.5],[69,1],[67,2],[67,1],[69,1],[71,1],[72,1.5],[71,0.5],[69,1],[67,1],[65,1],[64,2]])
+    title: "Alba sorgerà - Frozen",
+    tempo: 112,
+    events: seq([
+      [67,1],[64,1],[67,1],[72,2],
+      [71,0.5],[69,0.5],[67,2],
+      [67,1],[69,1],[71,1],[72,1.5],
+      [71,0.5],[69,1],[67,1],[65,1],[64,1],[62,1],[60,2]
+    ])
   },
+  // 21. Il mio nuovo sogno - Rapunzel (16 note esatte)
   {
-    title: "Il mio nuovo sogno - Rapunzel (15 note)",
-    tempo: 96,
-    events: seq([[60,1],[64,1],[67,1.5],[69,0.5],[67,1],[65,1],[64,2],[62,1],[65,1],[69,1.5],[71,0.5],[69,1],[67,1],[65,2],[64,2]])
+    title: "Il mio nuovo sogno - Rapunzel",
+    tempo: 98,
+    events: seq([
+      [60,1],[64,1],[67,1.5],[69,0.5],
+      [67,1],[65,1],[64,2],
+      [62,1],[65,1],[69,1.5],[71,0.5],
+      [69,1],[67,1],[65,1],[62,1],[60,2]
+    ])
   },
+  // 22. Il cerchio della vita - Il Re Leone (17 note esatte)
   {
-    title: "Il cerchio della vita - Il Re Leone (16 note)",
-    tempo: 92,
-    events: seq([[67,1.5],[72,0.5],[71,1],[69,1],[67,1.5],[65,0.5],[64,2],[62,1],[64,1],[65,1],[67,1.5],[69,0.5],[67,1],[64,1],[60,2],[60,2]])
+    title: "Il cerchio della vita - Re Leone",
+    tempo: 94,
+    events: seq([
+      [67,1.5],[72,0.5],[71,1],[69,1],
+      [67,1.5],[65,0.5],[64,2],
+      [62,1],[64,1],[65,1],[67,1.5],
+      [69,0.5],[67,1],[65,1],[64,1],[62,1],[60,2]
+    ])
   }
 ];
 
@@ -415,7 +485,7 @@ function playMetronomeTick(isAccent) {
     osc.type = "triangle";
     osc.frequency.setValueAtTime(isAccent ? 1050 : 780, now);
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(isAccent ? 0.08 : 0.04, now + 0.005);
+    gain.gain.exponentialRampToValueAtTime(isAccent ? 0.07 : 0.035, now + 0.005);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -428,15 +498,15 @@ function highlightKeyVisual(midi, durationMs) {
   var key = document.querySelector('.white[data-midi="' + midi + '"], .black[data-midi="' + midi + '"]');
   if (!key) return;
   key.classList.add("pressed");
-  setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 220);
+  setTimeout(function () { key.classList.remove("pressed"); }, durationMs || 200);
 }
 
 function playNote(midi, durationSec, highlight) {
   try {
     var ctx = ensureAudioContext();
     if (!ctx) return;
-    var safeDuration = Math.max(0.12, durationSec || 0.8);
-    if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 850, 420));
+    var safeDuration = Math.max(0.11, durationSec || 0.7);
+    if (highlight) highlightKeyVisual(midi, Math.min(safeDuration * 800, 420));
 
     var frequency = 440 * Math.pow(2, (midi - 69) / 12);
     var now = ctx.currentTime;
@@ -448,7 +518,7 @@ function playNote(midi, durationSec, highlight) {
       osc.type = "sine";
       osc.frequency.setValueAtTime(frequency * harmonic, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(peak, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + safeDuration);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -571,19 +641,37 @@ function drawStaff() {
     var y = 168 - scaleIndex * 12;
     var x = 190 + index * 115;
     var color = index === 0 ? "#00bfa9" : "#222";
+    var isHalfOrMore = ev.beats >= 2;
+    var isEighth = ev.beats <= 0.5;
 
     if (y === 168 || y <= 36) {
       var ledgerY = y === 168 ? 168 : 36;
       svgElement("line", { x1: x - 27, y1: ledgerY, x2: x + 27, y2: ledgerY, stroke: color, "stroke-width": 3 });
     }
 
+    // Testa della nota (vuota se minima >= 2 battiti, piena altrimenti)
     svgElement("ellipse", {
       cx: x, cy: y, rx: 17, ry: 11,
       transform: "rotate(-20 " + x + " " + y + ")",
-      fill: color
+      fill: isHalfOrMore ? "#ffffff" : color,
+      stroke: color,
+      "stroke-width": isHalfOrMore ? 4 : 1
     });
 
+    // Gambo
     svgElement("line", { x1: x + 15, y1: y, x2: x + 15, y2: y - 65, stroke: color, "stroke-width": 4 });
+
+    // Codetta per le note veloci (crome da 0.5 battiti)
+    if (isEighth) {
+      svgElement("path", {
+        d: "M " + (x + 15) + " " + (y - 65) + " Q " + (x + 36) + " " + (y - 50) + " " + (x + 30) + " " + (y - 30),
+        fill: "none",
+        stroke: color,
+        "stroke-width": 4,
+        "stroke-linecap": "round"
+      });
+    }
+
     svgElement("text", { x: x, y: 202, "font-size": 19, "text-anchor": "middle", fill: "#444", "font-family": "Arial" }, noteName(ev.midi));
   });
 
@@ -602,7 +690,7 @@ function updateUI() {
   var lesson = lessons[currentLesson];
   var totalNotes = lesson.events.length;
 
-  $("lessonTitle").textContent = "Lezione " + (currentLesson + 1) + " di " + lessons.length + ": " + lesson.title;
+  $("lessonTitle").textContent = "Lezione " + (currentLesson + 1) + " di " + lessons.length + ": " + lesson.title + " (" + totalNotes + " note)";
   $("counter").textContent = position + "/" + totalNotes;
   $("stars").textContent = totalStars();
   $("lessonSelect").value = currentLesson;
@@ -697,7 +785,8 @@ function playFullMelody() {
   var elapsedMs = 0;
   events.forEach(function (ev) {
     var durationMs = ev.beats * beatMs;
-    var soundSec = Math.max(0.15, (durationMs * 0.88) / 1000);
+    // Stacco del 22% (0.78) così le note ripetute si sentono bene a tempo
+    var soundSec = Math.max(0.11, (durationMs * 0.78) / 1000);
     var startAt = elapsedMs;
     var t = setTimeout(function () { playNote(ev.midi, soundSec, true); }, startAt);
     scheduledTimers.push(t);
@@ -731,7 +820,7 @@ function createLessonMenu() {
   lessons.forEach(function (lesson, index) {
     var option = document.createElement("option");
     option.value = index;
-    option.textContent = (index + 1) + " / " + lessons.length + " — " + lesson.title;
+    option.textContent = (index + 1) + "/" + lessons.length + " — " + lesson.title + " (" + lesson.events.length + " note)";
     select.appendChild(option);
   });
 }
@@ -749,7 +838,7 @@ $("listenBtn").addEventListener("click", function () {
   var lesson = lessons[currentLesson];
   var ev = lesson.events[Math.min(position, lesson.events.length - 1)];
   var beatMs = 60000 / (lesson.tempo || 105);
-  playNote(ev.midi, Math.max(0.25, (ev.beats * beatMs) / 1000), true);
+  playNote(ev.midi, Math.max(0.25, (ev.beats * beatMs * 0.85) / 1000), true);
 });
 
 $("melodyBtn").addEventListener("click", playFullMelody);
