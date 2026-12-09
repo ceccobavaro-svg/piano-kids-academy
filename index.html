@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano Kids Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#7808d5;color:white;font-family:Arial,sans-serif}
+.app{max-width:1200px;margin:auto;padding:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(20px,3vw,30px);margin:8px 0}
+button,select{font:inherit}
+.control{background:#4e0795;color:white;border:1px solid #ffffff88;border-radius:12px;padding:10px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid #00eacb}
+.panel{background:#920af0;border-radius:18px;padding:12px;margin-top:12px}
+.info{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#staff{display:block;width:100%;height:190px;background:white;border-radius:12px;margin-top:12px}
+#instruction{text-align:center;font-size:clamp(17px,2.5vw,25px);font-weight:bold;min-height:60px;padding:14px 0}
+.keyboard{display:flex;height:clamp(170px,31vw,310px);background:#111;border:3px solid #222;border-radius:8px;overflow:hidden;touch-action:manipulation}
+.white{flex:1;min-width:0;background:linear-gradient(white 65%,#ddd);border:1px solid #666;position:relative;color:#333;padding:0;cursor:pointer}
+.white.target{background:linear-gradient(#91fff0,#cffff6)}
+.white.pressed{background:#1ad9bd}
+.white .label{position:absolute;bottom:10px;left:0;right:0;font-size:clamp(10px,1.6vw,17px)}
+.black{position:absolute;z-index:2;top:0;right:-29%;width:58%;height:60%;background:linear-gradient(90deg,#080808,#444,#080808);border:1px solid #111;border-radius:0 0 5px 5px;cursor:pointer}
+.black.pressed{background:#00bda9}
+.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+#message{text-align:center;min-height:35px;font-size:18px;margin-top:10px}
+footer{text-align:center;font-size:12px;opacity:.85;margin-top:14px}
+@media(max-width:600px){.app{padding:6px}.panel{padding:7px}#staff{height:145px}.keyboard{height:185px}.control{padding:8px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<h1>🎹 Piano Kids Academy ⭐</h1>
+<div>⭐ <span id="stars">0</span> stelle</div>
+</header>
+
+<div class="panel">
+<div class="info">
+<label>📚 Lezione:
+<select id="lesson" class="control"></select>
+</label>
+<span>🎯 Esercizio: <strong id="counter">0/3</strong></span>
+</div>
+
+<svg id="staff" viewBox="0 0 800 190"
+role="img" aria-label="Pentagramma musicale"></svg>
+
+<div id="instruction">
+Benvenuta! Premi Inizia per cominciare.
+</div>
+
+<div class="keyboard" id="keyboard" aria-label="Pianoforte virtuale"></div>
+
+<div class="actions">
+<button class="control" id="start">▶ Inizia</button>
+<button class="control" id="listen">🔊 Ascolta la nota</button>
+<button class="control" id="next">➡ Lezione successiva</button>
+<button class="control" id="reset">↻ Ricomincia</button>
+</div>
+
+<div id="message" aria-live="polite">🎵 Impariamo a suonare!</div>
+</div>
+<footer>Creato per imparare la musica divertendosi 💜</footer>
+</div>
+
+<script>
+"use strict";
+
+const lessons=[
+["Il Do centrale",[60,60,60]],
+["Do e Re",[60,62,60,62]],
+["Do Re Mi",[60,62,64,62,60]],
+["Le prime cinque note",[60,62,64,65,67]],
+["La scala discendente",[67,65,64,62,60]],
+["Il Sol",[67,67,64,67]],
+["Il La",[69,67,65,69]],
+["Il Si",[71,69,67,71]],
+["Il Do acuto",[72,71,69,72]],
+["Prima melodia",[60,60,67,67,69,69,67]],
+["Leggi e suona",[64,67,65,62,60,64]],
+["La grande sfida",[60,62,64,65,67,69,71,72]]
+];
+
+const names=["Do","Do♯","Re","Re♯","Mi","Fa",
+"Fa♯","Sol","Sol♯","La","La♯","Si"];
+const natural=[0,2,4,5,7,9,11];
+const $=id=>document.getElementById(id);
+const lessonSelect=$("lesson");
+const keyboard=$("keyboard");
+let lesson=0,pos=0,playing=false,completed=false;
+let audio=null;
+let achievements={};
+
+try{
+achievements=JSON.parse(localStorage.getItem("pianoKidsProgress")||"{}");
+if(!achievements||typeof achievements!=="object"||Array.isArray(achievements))
+achievements={};
+}catch(e){achievements={};}
+
+function save(){
+try{localStorage.setItem("pianoKidsProgress",JSON.stringify(achievements))}
+catch(e){}
+}
+
+function stars(){
+return Object.values(achievements).filter(Boolean).length*3;
+}
+
+lessons.forEach((l,i)=>{
+const option=document.createElement("option");
+option.value=i;
+option.textContent=(i+1)+". "+l[0];
+lessonSelect.appendChild(option);
+});
+
+function playSound(midi){
+try{
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+if(!AudioContextClass)return;
+audio=audio||new AudioContextClass();
+if(audio.state==="suspended")audio.resume();
+const t=audio.currentTime;
+const frequency=440*Math.pow(2,(midi-69)/12);
+[1,2,3].forEach((harmonic,i)=>{
+const osc=audio.createOscillator();
+const gain=audio.createGain();
+osc.type="sine";
+osc.frequency.value=frequency*harmonic;
+gain.gain.setValueAtTime(0.0001,t);
+gain.gain.exponentialRampToValueAtTime([0.22,0.07,0.025][i],t+0.015);
+gain.gain.exponentialRampToValueAtTime(0.0001,t+0.7);
+osc.connect(gain);
+gain.connect(audio.destination);
+osc.start(t);
+osc.stop(t+0.72);
+});
+}catch(e){$("message").textContent="Audio non disponibile."}
+}
+
+function noteName(midi){
+return names[midi%12];
+}
+
+function makeKeyboard(){
+for(let midi=60;midi<=83;midi++){
+if(!natural.includes(midi%12))continue;
+
+const white=document.createElement("button");
+white.type="button";
+white.className="white";
+white.dataset.note=midi;
+white.setAttribute("aria-label",noteName(midi));
+
+const label=document.createElement("span");
+label.className="label";
+label.textContent=noteName(midi);
+white.appendChild(label);
+white.addEventListener("click",()=>press(midi,white));
+keyboard.appendChild(white);
+
+if([0,2,5,7,9].includes(midi%12)){
+const black=
